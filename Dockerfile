@@ -9,12 +9,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN mkdir -p /app/data /app/policies /app/evidence /app/logs /app/scripts /app/db
+RUN mkdir -p /app/data /app/policies /app/evidence /app/logs /app/scripts /app/db /app/tests
 
 COPY api/ /app/api/
 COPY runner/ /app/runner/
 COPY scripts/ /app/scripts/
 COPY db/ /app/db/
+COPY tests/ /app/tests/
 
 ENV PYTHONUNBUFFERED=1
 EXPOSE 8000

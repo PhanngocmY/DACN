@@ -1,46 +1,49 @@
+import argparse
 import os
 import sys
-import argparse
-import yaml
 import httpx
+import yaml
 from tabulate import tabulate
 
-def load_cases(cases_path: str):
+
+def load_cases(cases_path: str, include_extended: bool = False):
     if not os.path.exists(cases_path):
         raise FileNotFoundError(f"Không tìm thấy file ca kiểm thử tại: {cases_path}")
     with open(cases_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
-    return data.get("cases", [])
+    cases = list(data.get("cases", []))
+    if include_extended:
+        cases.extend(data.get("extended_cases", []))
+    return cases
+
 
 def main():
-    parser = argparse.ArgumentParser(description="Chạy bộ 15 ca kiểm thử phân quyền so sánh các engine")
+    parser = argparse.ArgumentParser(description="Chạy bộ ca kiểm thử phân quyền so sánh các engine (FR-06)")
     parser.add_argument("--api-url", default=os.getenv("API_URL", "http://localhost:8000"), help="URL của Decision API")
     parser.add_argument("--cases-file", default=os.getenv("CASES_FILE", "/app/data/cases.yaml"), help="Đường dẫn file cases.yaml")
-    parser.add_argument("--engines", default="opa,cedar,keycloak", help="Danh sách engine cần chạy (phân cách bằng dấu phẩy)")
+    parser.add_argument("--engines", default="opa,cedar,keycloak", help="Danh sách engine cần chạy")
+    parser.add_argument("--include-extended", action="store_true", help="Chạy thêm 8 ca extended_cases")
     parser.add_argument("--out-evidence", default="/app/evidence/ket_qua_kiem_thu.md", help="File xuất kết quả nghiệm thu")
     args = parser.parse_args()
 
-    # Fallback đường dẫn nếu chạy ngoài host
     if not os.path.exists(args.cases_file) and os.path.exists("data/cases.yaml"):
         args.cases_file = "data/cases.yaml"
 
-    cases = load_cases(args.cases_file)
+    cases = load_cases(args.cases_file, include_extended=args.include_extended)
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
 
-    print(f"\n=======================================================")
-    print(f"🚀 BẮT ĐẦU CHẠY KIỂM THỬ PHÂN QUYỀN (15 CA)")
+    print("\n=======================================================")
+    print(f"🚀 BẮT ĐẦU CHẠY KIỂM THỬ PHÂN QUYỀN ({len(cases)} CA)")
     print(f"📡 API Gateway: {args.api_url}")
     print(f"⚙️  Engines: {', '.join(engines)}")
-    print(f"📄 Tập ca: {args.cases_file} ({len(cases)} ca)")
-    print(f"=======================================================\n")
+    print(f"📄 Tập ca: {args.cases_file}")
+    print("=======================================================\n")
 
     client = httpx.Client(timeout=10.0)
-
-    # Kiểm tra API sống
     try:
         resp = client.get(f"{args.api_url}/health")
         if resp.status_code != 200:
-            print(f"❌ API Gateway không phản hồi tốt: {resp.status_code}")
+            print(f"⚠️ API Gateway /health trả về: {resp.status_code}")
     except Exception as e:
         print(f"❌ Không thể kết nối tới API tại {args.api_url}: {e}")
         sys.exit(1)
@@ -67,25 +70,16 @@ def main():
             payload = {
                 "subject": subject,
                 "action": action,
-                "resource": {
-                    "type": res.get("type"),
-                    "id": res.get("id")
-                },
-                "engine": e
+                "resource": {"type": res.get("type"), "id": res.get("id")},
+                "engine": e,
             }
-
             try:
                 r = client.post(f"{args.api_url}/authorize", json=payload)
-                if r.status_code == 200:
-                    dec = r.json().get("decision", "error")
-                else:
-                    dec = f"err_{r.status_code}"
-            except Exception as ex:
+                dec = r.json().get("decision", "error") if r.status_code == 200 else f"err_{r.status_code}"
+            except Exception:
                 dec = "conn_err"
 
             row.append(dec)
-
-            # Thống kê
             if dec == "allow":
                 engine_stats[e]["allow"] += 1
             elif dec == "deny":
@@ -96,13 +90,11 @@ def main():
             else:
                 case_matched = False
 
-        status_icon = "✅ KHỚP" if case_matched else "❌ LỆCH"
         if case_matched:
             total_matched += 1
-        row.append(status_icon)
+        row.append("✅ KHỚP" if case_matched else "❌ LỆCH")
         table_data.append(row)
 
-    # In bảng ra console
     rendered_table = tabulate(table_data, headers=headers, tablefmt="grid")
     print(rendered_table)
 
@@ -113,21 +105,25 @@ def main():
     print(f"🎯 Tổng số ca khớp toàn diện cả {len(engines)} engine: {total_matched}/{len(cases)}")
     print("---------------------------------------------------\n")
 
-    # Lưu bằng chứng ra file markdown
-    try:
-        os.makedirs(os.path.dirname(args.out_evidence), exist_ok=True)
-        with open(args.out_evidence, "w", encoding="utf-8") as f:
-            f.write("# Báo Cáo Kết Quả Kiểm Thử 15 Ca Dùng Chung\n\n")
-            f.write(f"- Ngày chạy: `{os.popen('date').read().strip()}`\n")
-            f.write(f"- Tổng số ca khớp toàn diện: **{total_matched}/{len(cases)}**\n\n")
-            f.write("```\n" + rendered_table + "\n```\n\n")
-            f.write("## Thống Kê Từng Engine\n\n")
-            for e in engines:
-                st = engine_stats[e]
-                f.write(f"- **{e.upper()}**: Allow: {st['allow']}, Deny: {st['deny']}, Khớp kỳ vọng: {st['match']}/{len(cases)}\n")
-        print(f"💾 Đã lưu kết quả nghiệm thu vào: {args.out_evidence}")
-    except Exception as e:
-        print(f"⚠️ Không thể ghi file {args.out_evidence}: {e}")
+    for out_path in (args.out_evidence, "/app/evidence/FR-06/ket_qua_run_cases.md"):
+        try:
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(f"# Báo Cáo Kết Quả Kiểm Thử {len(cases)} Ca Dùng Chung\n\n")
+                f.write(f"- Ngày chạy: `{os.popen('date').read().strip()}`\n")
+                f.write(f"- Tổng số ca khớp toàn diện: **{total_matched}/{len(cases)}**\n\n")
+                f.write("```\n" + rendered_table + "\n```\n\n")
+                f.write("## Thống Kê Từng Engine\n\n")
+                for e in engines:
+                    st = engine_stats[e]
+                    f.write(f"- **{e.upper()}**: Allow: {st['allow']}, Deny: {st['deny']}, Khớp kỳ vọng: {st['match']}/{len(cases)}\n")
+            print(f"💾 Đã lưu kết quả nghiệm thu vào: {out_path}")
+        except Exception as e:
+            print(f"⚠️ Không thể ghi file {out_path}: {e}")
+
+    if total_matched != len(cases):
+        sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

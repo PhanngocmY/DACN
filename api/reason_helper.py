@@ -1,5 +1,4 @@
 from typing import Any, Dict, Optional
-from api.facts import fetch_facts
 
 
 class ReasonHelper:
@@ -21,6 +20,8 @@ class ReasonHelper:
             return "Hợp lệ / Cho phép truy cập"
 
         if facts is None:
+            from api.facts import fetch_facts
+
             facts = fetch_facts(subject, resource_type, resource_id)
 
         user = facts.get("user")

@@ -1,11 +1,19 @@
+import argparse
+import json
 import os
 import sys
-import argparse
-import time
-import yaml
 import httpx
 import numpy as np
+import yaml
 from tabulate import tabulate
+
+# Cho phép import api.db khi chạy trực tiếp từ runner/benchmark.py
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+try:
+    from api import db as api_db
+except Exception:
+    api_db = None
+
 
 def load_cases(cases_path: str):
     if not os.path.exists(cases_path):
@@ -13,6 +21,7 @@ def load_cases(cases_path: str):
     with open(cases_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
     return data.get("cases", [])
+
 
 def get_machine_specs():
     try:
@@ -25,8 +34,42 @@ def get_machine_specs():
         mem_info = "Unknown RAM"
     return cpu_info or "Linux Host", mem_info or ">= 8GB"
 
+
+def save_benchmark_to_db(row: dict) -> None:
+    if api_db is None:
+        return
+    try:
+        api_db.execute(
+            """
+            INSERT INTO benchmark_run (
+                engine, n, warmup, p50, p90, p95,
+                p50_e2e, p90_e2e, p95_e2e,
+                mean_ms, min_ms, max_ms, config_json
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::jsonb)
+            """,
+            (
+                row["engine"],
+                row["n"],
+                row["warmup"],
+                row["p50"],
+                row["p90"],
+                row["p95"],
+                row["p50_e2e"],
+                row["p90_e2e"],
+                row["p95_e2e"],
+                row["mean_ms"],
+                row["min_ms"],
+                row["max_ms"],
+                json.dumps(row["config_json"], ensure_ascii=False),
+            ),
+        )
+    except Exception as e:
+        print(f"⚠️ Không thể lưu benchmark vào PostgreSQL: {e}")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Script đo độ trễ p95 chuẩn hóa cho OPA, Cedar và Keycloak")
+    parser = argparse.ArgumentParser(description="Script đo độ trễ p95 chuẩn hóa cho OPA, Cedar và Keycloak (Mốc A và B)")
     parser.add_argument("--api-url", default=os.getenv("API_URL", "http://localhost:8000"), help="URL API Gateway")
     parser.add_argument("--cases-file", default=os.getenv("CASES_FILE", "/app/data/cases.yaml"), help="File ca kiểm thử")
     parser.add_argument("--engines", default="opa,cedar,keycloak", help="Danh sách engines")
@@ -40,29 +83,28 @@ def main():
 
     cases = load_cases(args.cases_file)
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
-
     cpu_spec, mem_spec = get_machine_specs()
 
-    print(f"\n=======================================================")
-    print(f"⏱️  CHƯƠNG TRÌNH ĐO HIỆU NĂNG & ĐỘ TRỄ P95 (FR-08)")
+    print("\n=======================================================")
+    print("⏱️  CHƯƠNG TRÌNH ĐO HIỆU NĂNG & ĐỘ TRỄ P95 (FR-08)")
     print(f"💻 Cấu hình thử nghiệm: CPU: {cpu_spec} | RAM: {mem_spec}")
     print(f"🔥 Warm-up: {args.warmup} requests")
     print(f"🔁 Số lần lặp (N): {args.iterations} requests / engine")
     print(f"⚙️  Engines: {', '.join(engines)}")
-    print(f"=======================================================\n")
+    print("=======================================================\n")
 
     client = httpx.Client(timeout=10.0)
 
-    # 1. Warm-up
+    # 1. Warm-up qua các ca
     print("⏳ Đang thực hiện warm-up connection và caches...")
-    warmup_case = cases[0]
-    for _ in range(args.warmup):
+    for i in range(args.warmup):
+        c = cases[i % len(cases)]
         for e in engines:
             payload = {
-                "subject": warmup_case["subject"],
-                "action": warmup_case["action"],
-                "resource": warmup_case["resource"],
-                "engine": e
+                "subject": c["subject"],
+                "action": c["action"],
+                "resource": c["resource"],
+                "engine": e,
             }
             try:
                 client.post(f"{args.api_url}/authorize", json=payload)
@@ -71,74 +113,110 @@ def main():
     print("✅ Warm-up hoàn tất!\n")
 
     # 2. Đo chính thức
-    results_summary = []
+    table_a = []
+    table_b = []
 
     for e in engines:
         print(f"🚀 Đang đo engine: {e.upper()} ({args.iterations} lần)...")
-        latencies_engine = []
-        latencies_e2e = []
+        lat_a = []
+        lat_b = []
 
-        num_cases = len(cases)
         for i in range(args.iterations):
-            c = cases[i % num_cases]
+            c = cases[i % len(cases)]
             payload = {
                 "subject": c["subject"],
                 "action": c["action"],
                 "resource": c["resource"],
-                "engine": e
+                "engine": e,
             }
             try:
                 resp = client.post(f"{args.api_url}/authorize", json=payload)
                 if resp.status_code == 200:
                     d = resp.json()
-                    latencies_engine.append(d.get("latency_ms", 0.0))
-                    if "end_to_end_ms" in d:
-                        latencies_e2e.append(d.get("end_to_end_ms", 0.0))
-            except Exception as ex:
+                    lat_a.append(d.get("latency_ms", 0.0))
+                    if d.get("end_to_end_ms") is not None:
+                        lat_b.append(d.get("end_to_end_ms", 0.0))
+            except Exception:
                 pass
 
-        if not latencies_engine:
+        if not lat_a:
             print(f"❌ Không đo được dữ liệu cho engine {e}")
             continue
 
-        p50 = float(np.percentile(latencies_engine, 50))
-        p90 = float(np.percentile(latencies_engine, 90))
-        p95 = float(np.percentile(latencies_engine, 95))
-        mean_val = float(np.mean(latencies_engine))
-        min_val = float(np.min(latencies_engine))
-        max_val = float(np.max(latencies_engine))
+        p50_a = float(np.percentile(lat_a, 50))
+        p90_a = float(np.percentile(lat_a, 90))
+        p95_a = float(np.percentile(lat_a, 95))
+        mean_a = float(np.mean(lat_a))
+        min_a = float(np.min(lat_a))
+        max_a = float(np.max(lat_a))
 
-        results_summary.append([
+        p50_b = float(np.percentile(lat_b, 50)) if lat_b else 0.0
+        p90_b = float(np.percentile(lat_b, 90)) if lat_b else 0.0
+        p95_b = float(np.percentile(lat_b, 95)) if lat_b else 0.0
+
+        table_a.append([
             e.upper(),
-            len(latencies_engine),
-            f"{min_val:.3f}",
-            f"{mean_val:.3f}",
-            f"{p50:.3f}",
-            f"{p90:.3f}",
-            f"{p95:.3f}",
-            f"{max_val:.3f}"
+            len(lat_a),
+            f"{min_a:.3f}",
+            f"{mean_a:.3f}",
+            f"{p50_a:.3f}",
+            f"{p90_a:.3f}",
+            f"{p95_a:.3f}",
+            f"{max_a:.3f}",
+        ])
+        table_b.append([
+            e.upper(),
+            len(lat_b),
+            f"{p50_b:.3f}",
+            f"{p90_b:.3f}",
+            f"{p95_b:.3f}",
         ])
 
-    headers = ["Engine", "Mẫu đo (N)", "Min (ms)", "Mean (ms)", "P50 (ms)", "P90 (ms)", "P95 (ms)", "Max (ms)"]
-    rendered_table = tabulate(results_summary, headers=headers, tablefmt="grid")
-    print(rendered_table)
+        save_benchmark_to_db(
+            {
+                "engine": e,
+                "n": len(lat_a),
+                "warmup": args.warmup,
+                "p50": round(p50_a, 3),
+                "p90": round(p90_a, 3),
+                "p95": round(p95_a, 3),
+                "p50_e2e": round(p50_b, 3),
+                "p90_e2e": round(p90_b, 3),
+                "p95_e2e": round(p95_b, 3),
+                "mean_ms": round(mean_a, 3),
+                "min_ms": round(min_a, 3),
+                "max_ms": round(max_a, 3),
+                "config_json": {"cpu": cpu_spec, "ram": mem_spec, "warmup": args.warmup, "iterations": args.iterations},
+            }
+        )
 
-    # 3. Xuất file bằng chứng
-    try:
-        os.makedirs(os.path.dirname(args.out_evidence), exist_ok=True)
-        with open(args.out_evidence, "w", encoding="utf-8") as f:
-            f.write("# Báo Cáo Đo Độ Trễ & Hiệu Năng Phân Quyền P95 (FR-08)\n\n")
-            f.write(f"- **Ngày đo**: `{os.popen('date').read().strip()}`\n")
-            f.write(f"- **Phần cứng thử nghiệm**: CPU `{cpu_spec}`, RAM `{mem_spec}`\n")
-            f.write(f"- **Tham số đo**: Warm-up `{args.warmup}` lần, Lặp chính thức `$N = {args.iterations}$` lần / engine.\n\n")
-            f.write("```\n" + rendered_table + "\n```\n\n")
-            f.write("## Nhận Xét Sơ Bộ\n")
-            f.write("- **Cedar**: Thư viện nhúng trong tiến trình API (in-process Rust binding qua cedarpy) cho độ trễ cực thấp.\n")
-            f.write("- **OPA**: Gọi qua HTTP REST API nội bộ, độ trễ phụ thuộc vào serialize JSON và mạng Docker.\n")
-            f.write("- **Keycloak**: Gọi xác thực token UMA Ticket qua HTTP REST API, kết hợp cơ chế Token Cache để loại bỏ chi phí hashing mật khẩu.\n")
-        print(f"\n💾 Đã lưu kết quả đo p95 vào: {args.out_evidence}")
-    except Exception as e:
-        print(f"⚠️ Không thể ghi file {args.out_evidence}: {e}")
+    headers_a = ["Engine", "Mẫu (N)", "Min (ms)", "Mean (ms)", "P50 (ms)", "P90 (ms)", "P95 (ms)", "Max (ms)"]
+    headers_b = ["Engine", "Mẫu (N)", "P50 B (ms)", "P90 B (ms)", "P95 B (ms)"]
+    rendered_a = tabulate(table_a, headers=headers_a, tablefmt="grid")
+    rendered_b = tabulate(table_b, headers=headers_b, tablefmt="grid")
+
+    print("\n--- Mốc (A): Thời gian gọi Engine (P95 chính) ---")
+    print(rendered_a)
+    print("\n--- Mốc (B): Thời gian trong Decision Core (chuẩn bị facts/entities + Engine) ---")
+    print(rendered_b)
+
+    for out_path in (args.out_evidence, "/app/evidence/FR-08/ket_qua_do_do_tre_p95.md"):
+        try:
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write("# Báo Cáo Đo Độ Trễ & Hiệu Năng Phân Quyền P95 (FR-08)\n\n")
+                f.write(f"- **Ngày đo**: `{os.popen('date').read().strip()}`\n")
+                f.write(f"- **Phần cứng thử nghiệm**: CPU `{cpu_spec}`, RAM `{mem_spec}`\n")
+                f.write(f"- **Tham số đo**: Warm-up `{args.warmup}` lần, Lặp chính thức `N = {args.iterations}` lần / engine.\n\n")
+                f.write("## Mốc (A): Thời gian Engine (`latency_ms` — P95 chính)\n\n```\n" + rendered_a + "\n```\n\n")
+                f.write("## Mốc (B): Thời gian đầu-cuối trong Decision Core (`end_to_end_ms`)\n\n```\n" + rendered_b + "\n```\n\n")
+                f.write("## Ghi chú\n")
+                f.write("- Không so sánh chung với Mốc (C) `request_total_ms` theo cảnh báo HD mục 12.\n")
+                f.write("- Keycloak sử dụng Token Cache để chỉ đo bước thẩm định quyền UMA Ticket.\n")
+            print(f"💾 Đã lưu kết quả đo p95 vào: {out_path}")
+        except Exception as e:
+            print(f"⚠️ Không thể ghi file {out_path}: {e}")
+
 
 if __name__ == "__main__":
     main()
