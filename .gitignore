@@ -232,3 +232,9 @@ config.local.*
 
 # local Keycloak/Docker data
 keycloak-data/
+postgres-data/
+
+# Frontend build & deps
+fe/node_modules/
+fe/dist/
+.pytest_cache/

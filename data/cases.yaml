@@ -1,4 +1,4 @@
-ghi_chu: Bảng ca dùng chung cho cả ba bộ thực thi (NFR-02).
+ghi_chu: Bảng ca dùng chung cho cả ba bộ thực thi (NFR-02). 15 ca gốc ở mục 'cases' phục vụ hồi quy FR-06; mục 'extended_cases' bổ sung kiểm phủ; mục 'auth_error_cases' kiểm thử 401 cho E2E.
 cases:
 - id: CT01
   subject: gv_cntt_01
@@ -7,7 +7,9 @@ cases:
     type: syllabus
     id: DC-CNTT-001
   expected: allow
+  expected_http: 200
   yeu_cau: FR-01
+  ghi_chu: Giảng viên CNTT sửa đề cương CNTT
 - id: CT02
   subject: gv_cntt_01
   action: view
@@ -15,7 +17,9 @@ cases:
     type: syllabus
     id: DC-CNTT-001
   expected: allow
+  expected_http: 200
   yeu_cau: FR-01
+  ghi_chu: Giảng viên CNTT xem đề cương CNTT
 - id: CT03
   subject: gv_cntt_01
   action: edit
@@ -23,7 +27,9 @@ cases:
     type: syllabus
     id: DC-TOAN-001
   expected: deny
+  expected_http: 403
   yeu_cau: FR-02
+  ghi_chu: Giảng viên CNTT sửa đề cương Khoa Toán
 - id: CT04
   subject: gv_toan_01
   action: edit
@@ -31,7 +37,9 @@ cases:
     type: syllabus
     id: DC-CNTT-001
   expected: deny
+  expected_http: 403
   yeu_cau: FR-02
+  ghi_chu: Giảng viên Toán sửa đề cương Khoa CNTT
 - id: CT05
   subject: sv_01
   action: edit
@@ -39,7 +47,9 @@ cases:
     type: syllabus
     id: DC-CNTT-001
   expected: deny
+  expected_http: 403
   yeu_cau: FR-02
+  ghi_chu: Sinh viên không được sửa đề cương
 - id: CT06
   subject: gv_kiem_2khoa
   action: edit
@@ -47,7 +57,9 @@ cases:
     type: syllabus
     id: DC-TOAN-001
   expected: deny
-  yeu_cau: 'FR-02 (biên: chỉ khoa chính được sửa — GV xác nhận lại quy tắc)'
+  expected_http: 403
+  yeu_cau: FR-02
+  ghi_chu: 'Biên: chỉ khoa chính được sửa — chờ GV xác nhận lại quy tắc'
 - id: LM01
   subject: sv_01
   action: view
@@ -55,7 +67,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: allow
+  expected_http: 200
   yeu_cau: FR-03
+  ghi_chu: Sinh viên đã ghi danh xem môn học
 - id: LM02
   subject: sv_02
   action: view
@@ -63,7 +77,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: deny
+  expected_http: 403
   yeu_cau: FR-04
+  ghi_chu: Sinh viên chưa ghi danh vào môn học
 - id: LM03
   subject: sv_huy
   action: view
@@ -71,7 +87,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: deny
-  yeu_cau: 'FR-04 (biên: đã hủy ghi danh)'
+  expected_http: 403
+  yeu_cau: FR-04
+  ghi_chu: 'Biên: sinh viên đã hủy ghi danh'
 - id: LM04
   subject: sv_01
   action: edit
@@ -79,7 +97,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: deny
-  yeu_cau: FR-04 (sinh viên không sửa nội dung)
+  expected_http: 403
+  yeu_cau: FR-04
+  ghi_chu: Sinh viên không được sửa nội dung môn học
 - id: LM05
   subject: gv_cntt_01
   action: view
@@ -87,7 +107,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: allow
+  expected_http: 200
   yeu_cau: FR-05
+  ghi_chu: Giảng viên phụ trách xem môn học
 - id: LM06
   subject: gv_cntt_01
   action: edit
@@ -95,7 +117,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: allow
+  expected_http: 200
   yeu_cau: FR-05
+  ghi_chu: Giảng viên phụ trách sửa nội dung môn học
 - id: LM07
   subject: gv_cntt_01
   action: view
@@ -103,7 +127,9 @@ cases:
     type: course
     id: LMS-GT01
   expected: deny
+  expected_http: 403
   yeu_cau: FR-05
+  ghi_chu: Giảng viên không phụ trách xem môn học khác
 - id: LM08
   subject: gv_toan_01
   action: edit
@@ -111,7 +137,9 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: deny
+  expected_http: 403
   yeu_cau: FR-05
+  ghi_chu: Giảng viên không phụ trách sửa môn học khác
 - id: LM09
   subject: khach_la
   action: view
@@ -119,4 +147,108 @@ cases:
     type: course
     id: LMS-ATTT01
   expected: deny
-  yeu_cau: 'Biên: chủ thể không tồn tại → mặc định từ chối'
+  expected_http: 401
+  yeu_cau: FR-04
+  ghi_chu: 'Biên: chủ thể không tồn tại → mặc định từ chối (E2E trả 401 vì không đăng nhập được)'
+
+extended_cases:
+- id: EX01
+  subject: sv_02
+  action: view
+  resource:
+    type: course
+    id: LMS-GT01
+  expected: allow
+  expected_http: 200
+  yeu_cau: FR-03
+  ghi_chu: Sinh viên sv_02 xem môn LMS-GT01 đã ghi danh
+- id: EX02
+  subject: gv_toan_01
+  action: view
+  resource:
+    type: course
+    id: LMS-GT01
+  expected: allow
+  expected_http: 200
+  yeu_cau: FR-05
+  ghi_chu: Giảng viên Toán xem môn LMS-GT01 phụ trách
+- id: EX03
+  subject: gv_toan_01
+  action: edit
+  resource:
+    type: course
+    id: LMS-GT01
+  expected: allow
+  expected_http: 200
+  yeu_cau: FR-05
+  ghi_chu: Giảng viên Toán sửa môn LMS-GT01 phụ trách
+- id: EX04
+  subject: gv_toan_01
+  action: view
+  resource:
+    type: syllabus
+    id: DC-TOAN-001
+  expected: allow
+  expected_http: 200
+  yeu_cau: FR-01
+  ghi_chu: Giảng viên Toán xem đề cương Khoa Toán
+- id: EX05
+  subject: gv_toan_01
+  action: view
+  resource:
+    type: syllabus
+    id: DC-CNTT-001
+  expected: deny
+  expected_http: 403
+  yeu_cau: FR-02
+  ghi_chu: Giảng viên Toán xem đề cương Khoa CNTT
+- id: EX06
+  subject: sv_01
+  action: view
+  resource:
+    type: syllabus
+    id: DC-CNTT-001
+  expected: deny
+  expected_http: 403
+  yeu_cau: FR-02
+  ghi_chu: Sinh viên xem đề cương bị từ chối
+- id: EX07
+  subject: gv_kiem_2khoa
+  action: view
+  resource:
+    type: syllabus
+    id: DC-TOAN-001
+  expected: deny
+  expected_http: 403
+  yeu_cau: FR-02
+  ghi_chu: Giảng viên kiêm 2 Khoa xem đề cương Khoa phụ (chỉ Khoa chính theo CT06)
+- id: EX08
+  subject: gv_kiem_2khoa
+  action: view
+  resource:
+    type: course
+    id: LMS-ATTT01
+  expected: deny
+  expected_http: 403
+  yeu_cau: FR-05
+  ghi_chu: Giảng viên kiêm 2 Khoa xem môn không phụ trách
+
+auth_error_cases:
+- id: AU01
+  mode: no_token
+  method: GET
+  path: /api/courses/LMS-ATTT01
+  expected_http: 401
+  ghi_chu: Không gửi Bearer token
+- id: AU02
+  mode: invalid_token
+  method: GET
+  path: /api/syllabi/DC-CNTT-001
+  expected_http: 401
+  ghi_chu: Token giả mạo / sai chữ ký
+- id: AU03
+  mode: invalid_token
+  method: PUT
+  path: /api/courses/LMS-ATTT01
+  expected_http: 401
+  ghi_chu: Gửi token sai tới endpoint chỉnh sửa

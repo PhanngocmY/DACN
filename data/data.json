@@ -1,36 +1,35 @@
 {
   "users": {
     "gv_cntt_01": {
+      "ho_ten": "Giảng viên CNTT 01",
       "role": "giang_vien",
-      "khoa": "CNTT",
-      "courses_teach": [
-        "LMS-ATTT01"
-      ]
+      "khoa": "CNTT"
     },
     "gv_toan_01": {
+      "ho_ten": "Giảng viên Toán 01",
       "role": "giang_vien",
-      "khoa": "TOAN",
-      "courses_teach": [
-        "LMS-GT01"
-      ]
+      "khoa": "TOAN"
     },
     "gv_kiem_2khoa": {
+      "ho_ten": "Giảng viên kiêm nhiệm 2 Khoa",
       "role": "giang_vien",
       "khoa": "CNTT",
       "khoa_phu": [
         "TOAN"
-      ],
-      "courses_teach": []
+      ]
     },
     "sv_01": {
+      "ho_ten": "Sinh viên 01",
       "role": "sinh_vien",
       "khoa": "CNTT"
     },
     "sv_02": {
+      "ho_ten": "Sinh viên 02",
       "role": "sinh_vien",
       "khoa": "CNTT"
     },
     "sv_huy": {
+      "ho_ten": "Sinh viên Đã Hủy Môn",
       "role": "sinh_vien",
       "khoa": "CNTT"
     }
@@ -38,33 +37,39 @@
   "syllabi": {
     "DC-CNTT-001": {
       "khoa": "CNTT",
-      "ten": "Đề cương An toàn thông tin"
+      "ten": "Đề cương An toàn thông tin",
+      "noi_dung": "Mục tiêu học phần: Trang bị kiến thức nền tảng về mật mã học, bảo mật hệ thống, kiểm soát truy cập (RBAC/ABAC/ReBAC) và phòng chống tấn công mạng."
     },
     "DC-TOAN-001": {
       "khoa": "TOAN",
-      "ten": "Đề cương Giải tích"
+      "ten": "Đề cương Giải tích",
+      "noi_dung": "Mục tiêu học phần: Cung cấp kiến thức về giới hạn, vi phân, tích phân hàm một biến và nhiều biến, chuỗi số và phương trình vi phân cơ bản."
     }
   },
   "courses": {
     "LMS-ATTT01": {
+      "ten": "An toàn thông tin (K6 Lab)",
+      "noi_dung": "Tuần 1: Tổng quan An toàn thông tin. Tuần 2: Mô hình phân quyền RBAC, ABAC và chính sách OPA/Cedar/Keycloak.",
       "instructors": [
         "gv_cntt_01"
       ],
       "enrolled": [
         "sv_01"
       ],
-      "unenrolled": [
+      "cancelled": [
         "sv_huy"
       ]
     },
     "LMS-GT01": {
+      "ten": "Giải tích 1 (K6 Lab)",
+      "noi_dung": "Chương 1: Hàm số và giới hạn. Chương 2: Đạo hàm, vi phân và ứng dụng trong bài toán tối ưu.",
       "instructors": [
         "gv_toan_01"
       ],
       "enrolled": [
         "sv_02"
       ],
-      "unenrolled": []
+      "cancelled": []
     }
   }
 }
