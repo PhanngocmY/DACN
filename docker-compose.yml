@@ -1,16 +1,37 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-k6_authz}"
+      POSTGRES_USER: "${POSTGRES_USER:-k6_user}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-k6_lab_db_pass}"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-k6_user} -d ${POSTGRES_DB:-k6_authz}"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.0
     command: start-dev --import-realm
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
-      KC_HTTP_RELATIVE_PATH: /
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN_USER:-admin}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+      KC_HOSTNAME: "${KEYCLOAK_PUBLIC_URL:-http://localhost:8080}"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: "/"
     volumes:
       - ./policies/keycloak:/opt/keycloak/data/import:ro
       - keycloak-data:/opt/keycloak/data
     ports:
-      - "8080:8080"
+      - "${KEYCLOAK_PORT:-8080}:8080"
 
   opa:
     image: openpolicyagent/opa:1.0.0
@@ -18,31 +39,62 @@ services:
       - "run"
       - "--server"
       - "--addr=:8181"
-      - "/data/data.json"
       - "/policies/policy.rego"
     volumes:
-      - ./data/data.json:/data/data.json:ro
       - ./policies/opa/policy.rego:/policies/policy.rego:ro
     ports:
-      - "8181:8181"
+      - "${OPA_PORT:-8181}:8181"
 
   api:
     build: .
-    user: "${UID}:${GID}"
+    user: "${UID:-1000}:${GID:-1000}"
     environment:
-      OPA_URL: "http://opa:8181/v1/data/authz/allow"
-      KEYCLOAK_URL: "http://keycloak:8080"
-      DATA_JSON_PATH: "/app/data/data.json"
+      DATABASE_URL: "${DATABASE_URL:-postgresql+psycopg://k6_user:k6_lab_db_pass@postgres:5432/k6_authz}"
+      OPA_URL: "${OPA_URL:-http://opa:8181/v1/data/authz/allow}"
+      KEYCLOAK_INTERNAL_URL: "${KEYCLOAK_INTERNAL_URL:-http://keycloak:8080}"
+      KEYCLOAK_PUBLIC_URL: "${KEYCLOAK_PUBLIC_URL:-http://localhost:8080}"
+      KEYCLOAK_REALM: "${KEYCLOAK_REALM:-k6-lab}"
+      KEYCLOAK_CLIENT_ID: "${KEYCLOAK_CLIENT_ID:-k6-decision-api}"
+      KEYCLOAK_CLIENT_SECRET: "${KEYCLOAK_CLIENT_SECRET:-doi-bi-mat-lab}"
+      KEYCLOAK_FE_CLIENT_ID: "${KEYCLOAK_FE_CLIENT_ID:-k6-demo-app}"
+      KEYCLOAK_ADMIN_USER: "${KEYCLOAK_ADMIN_USER:-admin}"
+      KEYCLOAK_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:-admin}"
+      LAB_DEMO_PASSWORD: "${LAB_DEMO_PASSWORD:-Lab@2026!}"
+      AUTH_ENGINE: "${AUTH_ENGINE:-opa}"
+      SHADOW_ENGINES: "${SHADOW_ENGINES:-}"
+      LAB_MODE: "${LAB_MODE:-true}"
+      LAB_ADMIN_KEY: "${LAB_ADMIN_KEY:-k6-lab-admin-key}"
+      CORS_ALLOW_ORIGINS: "${CORS_ALLOW_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
       CEDAR_POLICIES_PATH: "/app/policies/cedar/policies.cedar"
-      CEDAR_ENTITIES_PATH: "/app/data/cedar_entities.json"
     volumes:
       - ./data:/app/data:ro
       - ./policies:/app/policies:ro
       - ./evidence:/app/evidence
+      - ./scripts:/app/scripts:ro
+      - ./tests:/app/tests:ro
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     depends_on:
-      - opa
+      postgres:
+        condition: service_healthy
+      opa:
+        condition: service_started
+      keycloak:
+        condition: service_started
+
+  fe:
+    build: ./fe
+    environment:
+      KEYCLOAK_PUBLIC_URL: "${KEYCLOAK_PUBLIC_URL:-http://localhost:8080}"
+      KEYCLOAK_REALM: "${KEYCLOAK_REALM:-k6-lab}"
+      KEYCLOAK_FE_CLIENT_ID: "${KEYCLOAK_FE_CLIENT_ID:-k6-demo-app}"
+      LAB_MODE: "${LAB_MODE:-true}"
+    ports:
+      - "${FE_PORT:-5173}:80"
+    depends_on:
+      - api
       - keycloak
+
 volumes:
   keycloak-data:
+  postgres-data:
