@@ -1,72 +1,62 @@
-import json
-import os
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+from api.facts import fetch_facts
+
 
 class ReasonHelper:
-    def __init__(self, data_path: Optional[str] = None):
-        self.data_path = data_path or os.getenv("DATA_JSON_PATH", "/app/data/data.json")
-        self.data: Dict[str, Any] = {}
-        self._load_data()
+    """
+    Sinh lý do quyết định chung chung, khách quan theo NFR-04.
+    Đọc dữ kiện từ PostgreSQL (qua facts), tuyệt đối không liệt kê người dùng khác.
+    """
 
-    def _load_data(self):
-        if os.path.exists(self.data_path):
-            with open(self.data_path, "r", encoding="utf-8") as f:
-                self.data = json.load(f)
-        else:
-            self.data = {"users": {}, "syllabi": {}, "courses": {}}
-
-    def evaluate_reason(self, subject: str, action: str, resource_type: str, resource_id: str, decision: str) -> str:
-        """
-        Sinh lý do quyết định chung chung, khách quan, không làm lộ PII của người khác (NFR-04).
-        """
+    def evaluate_reason(
+        self,
+        subject: str,
+        action: str,
+        resource_type: str,
+        resource_id: str,
+        decision: str,
+        facts: Optional[Dict[str, Any]] = None,
+    ) -> str:
         if decision == "allow":
             return "Hợp lệ / Cho phép truy cập"
 
-        # Quyết định từ chối (deny)
-        users = self.data.get("users", {})
-        syllabi = self.data.get("syllabi", {})
-        courses = self.data.get("courses", {})
+        if facts is None:
+            facts = fetch_facts(subject, resource_type, resource_id)
 
-        # 1. Kiểm tra chủ thể tồn tại
-        if subject not in users:
+        user = facts.get("user")
+        if not user:
             return "Chủ thể không tồn tại trong hệ thống"
 
-        user = users[subject]
         user_role = user.get("role", "")
         user_khoa = user.get("khoa", "")
         user_khoa_phu = user.get("khoa_phu", [])
-
         res_type_lower = resource_type.lower()
+        res = facts.get("resource")
 
-        # 2. Xử lý tài nguyên Syllabus (Đề cương)
         if res_type_lower == "syllabus":
+            if not res:
+                return "Đề cương không tồn tại"
             if user_role != "giang_vien":
                 return "Chỉ giảng viên mới có quyền thao tác trên đề cương"
-            syllabus = syllabi.get(resource_id)
-            if syllabus:
-                syl_khoa = syllabus.get("khoa", "")
-                if user_khoa != syl_khoa:
-                    if syl_khoa in user_khoa_phu:
-                        return "Chỉ khoa chính mới có quyền chỉnh sửa đề cương (CT06)"
-                    return "Khác Khoa quản lý"
+            syl_khoa = res.get("khoa", "")
+            if user_khoa != syl_khoa:
+                if syl_khoa in user_khoa_phu:
+                    return "Chỉ khoa chính mới có quyền chỉnh sửa đề cương (CT06)"
+                return "Khác Khoa quản lý"
             return "Không có quyền truy cập đề cương"
 
-        # 3. Xử lý tài nguyên Course (Khóa học)
         if res_type_lower == "course":
-            course = courses.get(resource_id)
-            if not course:
+            if not res:
                 return "Khóa học không tồn tại"
+            instructors = res.get("instructors", [])
+            enrolled = res.get("enrolled", [])
+            cancelled = res.get("cancelled", [])
 
-            instructors = course.get("instructors", [])
-            enrolled = course.get("enrolled", [])
-            unenrolled = course.get("unenrolled", [])
-
-            if action == "edit":
-                if subject not in instructors:
-                    return "Không thuộc danh sách giảng viên phụ trách khóa học"
+            if action == "edit" and subject not in instructors:
+                return "Không thuộc danh sách giảng viên phụ trách khóa học"
 
             if action == "view":
-                if subject in unenrolled:
+                if subject in cancelled:
                     return "Đã hủy ghi danh khóa học"
                 if subject not in enrolled and subject not in instructors:
                     if user_role == "sinh_vien":

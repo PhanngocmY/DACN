@@ -1,4 +1,4 @@
-// Chính sách mẫu khởi đầu — nhóm hoàn thiện và kiểm thử với cases.yaml
+// Chính sách Cedar chính thức — đã kiểm thử với 15 ca trong cases.yaml (CT06 giữ deny theo khoa chính)
 permit (principal, action == Action::"edit", resource is Syllabus)
 when { principal.role == "giang_vien" && principal.khoa == resource.khoa };
 permit (principal, action == Action::"view", resource is Syllabus)

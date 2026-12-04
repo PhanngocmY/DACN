@@ -1,27 +1,36 @@
 import os
 import time
+from typing import Any, Dict, Optional, Tuple
+
 import httpx
-from typing import Tuple
-from api.models import DecisionRequest
+
 
 class EngineOPA:
-    def __init__(self, opa_url: str = None):
+    def __init__(self, opa_url: Optional[str] = None):
         self.opa_url = opa_url or os.getenv("OPA_URL", "http://opa:8181/v1/data/authz/allow")
         self.client = httpx.Client(timeout=5.0)
 
-    def authorize(self, req: DecisionRequest) -> Tuple[str, float]:
+    def authorize(
+        self,
+        subject: str,
+        action: str,
+        resource_type: str,
+        resource_id: str,
+        facts: Dict[str, Any],
+    ) -> Tuple[str, float]:
         """
-        Gửi yêu cầu phân quyền tới OPA server.
+        Gửi yêu cầu phân quyền kèm dữ kiện từ DB (Hướng A: input.facts) tới OPA server.
         Trả về: (decision ["allow"|"deny"], latency_ms)
         """
         payload = {
             "input": {
-                "subject": req.subject,
-                "action": req.action,
+                "subject": subject,
+                "action": action,
                 "resource": {
-                    "type": req.resource.type.lower(),
-                    "id": req.resource.id
-                }
+                    "type": resource_type.lower(),
+                    "id": resource_id,
+                },
+                "facts": facts,
             }
         }
 
@@ -30,11 +39,8 @@ class EngineOPA:
             resp = self.client.post(self.opa_url, json=payload)
             elapsed_ms = (time.perf_counter() - start_time) * 1000.0
 
-            if resp.status_code == 200:
-                data = resp.json()
-                # OPA trả về {"result": true} hoặc {"result": false}
-                if data.get("result") is True:
-                    return "allow", elapsed_ms
+            if resp.status_code == 200 and resp.json().get("result") is True:
+                return "allow", elapsed_ms
             return "deny", elapsed_ms
         except Exception as e:
             elapsed_ms = (time.perf_counter() - start_time) * 1000.0
