@@ -1,80 +1,162 @@
+import os
 import time
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 
-from api.models import DecisionRequest, DecisionResponse
-from api.reason_helper import ReasonHelper
-from api.audit_logger import AuditLogger
-from api.engine_opa import EngineOPA
-from api.engine_cedar import EngineCedar
-from api.engine_keycloak import EngineKeycloak
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from api import db
+from api.auth import AuthContext, get_current_user
+from api.decision_core import decision_core
+from api.models import AuthenticatedDecisionRequest, DecisionRequest, DecisionResponse
+from api.pep import ForbiddenDecisionError, resolve_engine
+from api.routers import bench, courses, lab, logs, me, syllabi
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.wait_for_db(max_retries=15, delay_s=1.0)
+    yield
+    db.close_pool()
+
 
 app = FastAPI(
-    title="Unified Authorization Decision API",
-    description="API gateway chuẩn hóa phục vụ so sánh 3 engine: OPA, Cedar và Keycloak",
-    version="1.0.0"
+    title="Hệ Thống Mẫu Phân Quyền CTĐT K6 (Keycloak, OPA, Cedar)",
+    description="BE FastAPI gồm Decision Core dùng chung, PEP ứng dụng CTĐT, đồng bộ dữ kiện DB và API tích hợp LMS.",
+    version="2.0.0",
+    lifespan=lifespan,
 )
+
+# Lưu ý bảo mật (Mục 9): Chỉ chấp nhận origin cấu hình trong lab; cần siết chặt khi chạy ngoài lab.
+cors_origins_raw = os.getenv("CORS_ALLOW_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+cors_origins = [o.strip() for o in cors_origins_raw.split(",") if o.strip()]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Khởi tạo các helper và engine adapters
-reason_helper = ReasonHelper()
-audit_logger = AuditLogger()
-engine_opa = EngineOPA()
-engine_cedar = EngineCedar()
-engine_keycloak = EngineKeycloak()
+
+@app.exception_handler(ForbiddenDecisionError)
+async def forbidden_decision_handler(request: Request, exc: ForbiddenDecisionError):
+    return JSONResponse(
+        status_code=403,
+        content={
+            "decision": "deny",
+            "reason": exc.reason,
+            "detail": exc.reason,
+            "engine": exc.engine,
+            "latency_ms": exc.latency_ms,
+            "end_to_end_ms": exc.end_to_end_ms,
+        },
+    )
+
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "engines": ["opa", "cedar", "keycloak"]}
+    db_ok = False
+    try:
+        row = db.fetch_one("SELECT 1 AS ok")
+        db_ok = row is not None and row.get("ok") == 1
+    except Exception:
+        db_ok = False
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "db": db_ok,
+        "engines": ["opa", "cedar", "keycloak"],
+        "default_engine": os.getenv("AUTH_ENGINE", "opa"),
+        "lab_mode": os.getenv("LAB_MODE", "true").lower() == "true",
+    }
+
 
 @app.post("/authorize", response_model=DecisionResponse)
 def authorize(req: DecisionRequest):
-    e2e_start = time.perf_counter()
+    """
+    Endpoint IF-01 dùng cho bộ chạy ca (run_cases.py) và benchmark (benchmark.py).
+    """
+    try:
+        result = decision_core.decide(
+            subject=req.subject,
+            action=req.action,
+            resource_type=req.resource.type,
+            resource_id=req.resource.id,
+            engine=req.engine,
+            bearer_token=None,
+            source="runner",
+            purpose="runner",
+            log_immediately=True,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
-    # 1. Điều hướng thực thi theo engine
-    if req.engine == "opa":
-        decision, latency_ms = engine_opa.authorize(req)
-    elif req.engine == "cedar":
-        decision, latency_ms = engine_cedar.authorize(req)
-    elif req.engine == "keycloak":
-        decision, latency_ms = engine_keycloak.authorize(req)
-    else:
-        raise HTTPException(status_code=400, detail=f"Engine '{req.engine}' không được hỗ trợ.")
+    return DecisionResponse(
+        decision=result["decision"],
+        reason=result["reason"],
+        engine=result["engine"],
+        latency_ms=result["latency_ms"],
+        end_to_end_ms=result["end_to_end_ms"],
+    )
 
-    e2e_ms = (time.perf_counter() - e2e_start) * 1000.0
 
-    # 2. Sinh lý do khách quan (không lộ PII per NFR-04)
-    reason = reason_helper.evaluate_reason(
-        subject=req.subject,
+@app.post("/api/authorize", response_model=DecisionResponse)
+def authorize_with_jwt(
+    req: AuthenticatedDecisionRequest,
+    user: AuthContext = Depends(get_current_user),
+    default_engine: str = Depends(resolve_engine),
+):
+    """
+    Endpoint chuẩn hóa cho LMS Moodle và tích hợp ngoài (Mục 8):
+    subject lấy từ Bearer JWT đã kiểm chữ ký, không nhận subject từ body.
+    """
+    req_start = time.perf_counter()
+    chosen_engine = req.engine or default_engine
+    try:
+        result = decision_core.decide(
+            subject=user.subject,
+            action=req.action,
+            resource_type=req.resource.type,
+            resource_id=req.resource.id,
+            engine=chosen_engine,
+            bearer_token=user.token,
+            source="app",
+            purpose="app",
+            log_immediately=False,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    req_total_ms = (time.perf_counter() - req_start) * 1000.0
+    decision_core.audit_logger.log(
+        subject=user.subject,
         action=req.action,
         resource_type=req.resource.type,
         resource_id=req.resource.id,
-        decision=decision
-    )
-
-    # 3. Ghi audit log (DR-04 và FR-07)
-    audit_logger.log(
-        subject=req.subject,
-        action=req.action,
-        resource=req.resource.id,
-        decision=decision,
-        reason=reason,
-        engine=req.engine,
-        latency_ms=latency_ms,
-        end_to_end_ms=e2e_ms
+        decision=result["decision"],
+        reason=result["reason"],
+        engine=result["engine"],
+        latency_ms=result["latency_ms"],
+        end_to_end_ms=result["end_to_end_ms"],
+        request_total_ms=req_total_ms,
+        source="app",
+        purpose="app",
     )
 
     return DecisionResponse(
-        decision=decision,
-        reason=reason,
-        engine=req.engine,
-        latency_ms=round(latency_ms, 3),
-        end_to_end_ms=round(e2e_ms, 3)
+        decision=result["decision"],
+        reason=result["reason"],
+        engine=result["engine"],
+        latency_ms=result["latency_ms"],
+        end_to_end_ms=result["end_to_end_ms"],
     )
+
+
+app.include_router(me.router)
+app.include_router(syllabi.router)
+app.include_router(courses.router)
+app.include_router(logs.router)
+app.include_router(bench.router)
+app.include_router(lab.router)
