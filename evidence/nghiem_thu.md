@@ -1,16 +1,16 @@
-# Bảng Nghiệm Thu Đồ Án (HD Mục 11)
+# Bảng Nghiệm Thu Hệ Thống Mẫu CTĐT (HD Mục 11 & Đặc Tả K6)
 ## So Sánh Phân Quyền Chi Tiết: Keycloak, OPA và Cedar
 
 | STT | Tiêu chí nghiệm thu | Yêu cầu | Tệp / Bằng chứng kiểm tra | Trạng thái |
 |---|---|---|---|---|
-| 1 | Môi trường tái lập sạch | NFR-03 | `docker-compose.yml`, `README.md` | Sẵn sàng kiểm tra |
-| 2 | Bộ ca dùng chung duy nhất | NFR-02 | `data/cases.yaml` (15 ca) | Đã chuẩn hóa |
-| 3 | Bảo mật thông tin lab | NFR-01 | Secret lab giả lập, không trỏ hệ thống thật | Đã tuân thủ |
-| 4 | Không rò rỉ dữ liệu khi từ chối | NFR-04 | `api/reason_helper.py`, `docs/thiet_ke.md` | Đã chuẩn hóa |
-| 5 | Giao diện API quyết định thống nhất | IF-01 | `api/main.py` (`POST /authorize`) | Hoàn thành |
-| 6 | Phân quyền đề cương theo Khoa | FR-01, FR-02 | Ca CT01 - CT06 | Sẵn sàng chạy |
-| 7 | Phân quyền khóa học & ghi danh | FR-03, FR-04, FR-05 | Ca LM01 - LM09 | Sẵn sàng chạy |
-| 8 | Tính nhất quán giữa 3 engine | FR-06 | 15 ca khớp kỳ vọng (5 allow, 10 deny) | Sẵn sàng chạy |
-| 9 | Nhật ký kiểm toán 8 trường chuẩn | FR-07, DR-04 | `evidence/audit.jsonl` (đủ 45 dòng cho 15 ca x 3) | Sẵn sàng chạy |
-| 10 | Đo độ trễ p95 công bằng | FR-08 | `runner/benchmark.py` (Warm-up 100, N=1000) | Sẵn sàng chạy |
+| 1 | Môi trường tái lập sạch (5 service) | NFR-03 | `docker-compose.yml`, `Dockerfile`, `fe/Dockerfile`, `README.md` | Sẵn sàng chạy kiểm chứng |
+| 2 | Nguồn dữ liệu duy nhất PostgreSQL & `cases.yaml` | NFR-02 | `db/schema.sql`, `db/seed.sql`, `data/cases.yaml` | Hoàn thành |
+| 3 | Bảo mật lab, không dùng tài khoản Moodle/Trường | NFR-01 | `.env.example`, `tests/test_nfr.py` | Đã kiểm tra tự động |
+| 4 | Không rò rỉ dữ liệu người khác khi từ chối | NFR-04 | `api/reason_helper.py`, `tests/test_nfr.py` | Đã kiểm tra tự động |
+| 5 | Giao diện API chuẩn & hợp đồng tích hợp LMS | IF-01 | `api/main.py` (`/authorize`, `/api/authorize`), `docs/thiet_ke.md` | Hoàn thành |
+| 6 | Xác thực OIDC PKCE + PEP ứng dụng (401/403/404/200) | IF-02, IF-05 | `api/auth.py`, `api/pep.py`, `fe/` | Hoàn thành (FE build OK) |
+| 7 | Đồng bộ DB sang 3 engine (OPA hướng A, Cedar động, KC Sync) | IF-02..IF-04 | `api/facts.py`, `scripts/sync_keycloak.py` | Hoàn thành |
+| 8 | Hồi quy 15 ca + E2E với JWT thật | FR-01..FR-06 | `runner/run_cases.py`, `runner/run_e2e.py` | Chờ chạy trên Docker |
+| 9 | Nhật ký kiểm toán đủ 8 trường + mốc A/B/C | FR-07, DR-04 | `api/audit.py`, `decision_log`, `evidence/audit.jsonl` | Hoàn thành |
+| 10 | Đo độ trễ p95 công bằng cho (A) và (B) | FR-08 | `runner/benchmark.py` (Warm-up 100, N=1000) | Chờ chạy trên Docker |
 | 11 | Ma trận truy vết yêu cầu | HD mục 11 | `docs/truy_vet.csv` | Hoàn thành |

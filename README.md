@@ -1,58 +1,88 @@
-# Phân Quyền Chi Tiết Cho LMS và CTĐT: Keycloak, OPA và Cedar
-> **Đồ Án Chuyên Ngành** — So sánh đánh giá 3 bộ thực thi phân quyền (Keycloak, OPA, Cedar) trên cùng tập dữ liệu chuẩn.
+# Hệ Thống Mẫu Phân Quyền Chi Tiết Cho CTĐT & LMS: Keycloak, OPA và Cedar
+
+> **Đồ Án Chuyên Ngành** — Hệ thống mẫu CTĐT hoàn chỉnh (`FE React + BE FastAPI + PostgreSQL + Keycloak OIDC/AuthZ + OPA + Cedar`) phục vụ so sánh tính đúng đắn, khả năng biểu diễn, nhật ký quyết định và độ trễ p95 trên cùng một tập ca chuẩn.
+> Toàn bộ dữ liệu là **giả lập lab**. Không dùng tài khoản Moodle thật hay Keycloak vận hành của Trường (`NFR-01`).
 
 ---
 
-## 1. Yêu Cầu Môi Trường (NFR-03)
+## 1. Yêu Cầu Môi Trường (`NFR-03`)
 * **Hệ điều hành:** Linux (Ubuntu 22.04+ khuyến nghị)
 * **RAM:** $\ge$ 8 GB
 * **Công cụ:** Git, Docker Engine, Docker Compose plugin.
-*(Không cần cài đặt OPA, Rust/Cargo hay Keycloak ngoài máy chủ host)*.
+*(Không cần cài OPA, Cedar CLI, Node.js hay PostgreSQL trực tiếp trên máy chủ host).*
 
 ---
 
-## 2. Khởi Động Nhanh (1-Click Run)
+## 2. Khởi Động Nhanh Trên Máy Sạch (Clean-Machine Run)
 
-### Bước 1: Tạo tệp phân quyền cho Docker
+### Bước 1: Tạo tệp cấu hình `.env`
 ```bash
-printf "UID=%s\nGID=%s\n" "$(id -u)" "$(id -g)" > .env
+cp .env.example .env
+# Ghi đè UID/GID hiện tại để Docker ghi file evidence không bị quyền root:
+sed -i "s/^UID=.*/UID=$(id -u)/; s/^GID=.*/GID=$(id -g)/" .env
 ```
+*(Nếu chạy cùng máy với Moodle LMS trên cổng `8080`, hãy đổi `KEYCLOAK_PORT` và `KEYCLOAK_PUBLIC_URL` trong `.env` trước khi khởi động).*
 
-### Bước 2: Khởi chạy cụm dịch vụ
+### Bước 2: Khởi chạy toàn bộ 5 dịch vụ
+*(Lưu ý: Nếu trước đó từng dựng container Keycloak cũ, hãy chạy `docker compose down -v` trước để Keycloak import lại bản realm mới `k6-demo-app` + User Profile).*
 ```bash
 docker compose up -d --build
 ```
-*Các cổng dịch vụ:*
-* **API Gateway (FastAPI):** `http://localhost:8000`
+Các địa chỉ truy cập mặc định:
+* **Frontend (Web CTĐT mẫu):** `http://localhost:5173`
+* **Backend API (FastAPI):** `http://localhost:8000` (`/health`, `/docs`)
+* **Keycloak Lab (`k6-lab`):** `http://localhost:8080` (Admin: `admin` / `admin`)
 * **OPA Server:** `http://localhost:8181`
-* **Keycloak:** `http://localhost:8080` (admin/admin)
+* **PostgreSQL:** `localhost:5432` (DB `k6_authz`)
 
-### Bước 3: Chạy 15 ca kiểm thử dùng chung (FR-06)
+---
+
+## 3. Bộ Kiểm Thử & Đo Hiệu Năng
+
+### Bước 3: Kiểm thử hồi quy 15 ca dùng chung (`FR-06`)
 ```bash
 docker compose exec api python runner/run_cases.py
+# Hoặc chạy cả 15 ca gốc + 8 ca mở rộng (23 ca):
+docker compose exec api python runner/run_cases.py --include-extended
 ```
-*Kết quả:* In bảng so sánh kết quả của 3 engine với kỳ vọng (5 allow, 10 deny) và lưu báo cáo vào `evidence/ket_qua_kiem_thu.md`.
 
-### Bước 4: Đo độ trễ hiệu năng P95 (FR-08)
+### Bước 4: Kiểm thử đầu-cuối (E2E) đăng nhập JWT thật (`FR-01..FR-06`)
+```bash
+docker compose exec api python runner/run_e2e.py
+```
+*Kiểm tra toàn bộ `23` ca phân quyền (HTTP `200`/`403`/`401`) và nhóm ca lỗi xác thực `401` (`AU01..AU03`), xuất báo cáo vào `evidence/FR-06/ket_qua_e2e.md`.*
+
+### Bước 5: Đo độ trễ hiệu năng P95 cho Mốc (A) và (B) (`FR-08`)
 ```bash
 docker compose exec api python runner/benchmark.py
 ```
-*Tham số:* Warm-up 100 lần, lặp chính thức $N = 1000$ lần mỗi engine. Kết quả lưu vào `evidence/ket_qua_do_do_tre_p95.md`.
+*Tham số:* Warm-up `100` lần, lặp chính thức `N = 1000` lần mỗi engine. Lưu kết quả vào bảng `benchmark_run` (hiển thị ngay trên FE) và tệp `evidence/ket_qua_do_do_tre_p95.md`.
 
-### Bước 5: Dọn dẹp môi trường
+### Bước 6: Kiểm thử tự động NFR (`NFR-01`, `NFR-02`, `NFR-04`)
+```bash
+docker compose exec api pytest -v tests/test_nfr.py
+```
+
+### Bước 7: Đồng bộ thủ công DB → Keycloak (khi sửa ghi danh trực tiếp trong DB)
+```bash
+docker compose exec api python scripts/sync_keycloak.py
+```
+
+### Dọn dẹp môi trường
 ```bash
 docker compose down -v
 ```
 
 ---
 
-## 3. Cấu Trúc Thư Mục
-* `data/`: Dữ liệu nguồn `data.json`, `cases.yaml`, `cedar_entities.json`.
-* `policies/`: 
-  * `opa/policy.rego`: Chính sách OPA (4 luật).
-  * `cedar/policies.cedar`: Chính sách Cedar DSL.
-  * `keycloak/realm-k6-lab.json`: Tệp import Realm duy nhất cho Keycloak.
-* `api/`: Mã nguồn FastAPI Gateway, các module adapter kết nối engine, bộ helper sinh reason (NFR-04) và ghi nhật ký (FR-07).
-* `runner/`: Kịch bản chạy ca test (`run_cases.py`) và đo độ trễ p95 (`benchmark.py`).
-* `evidence/`: Bằng chứng nghiệm thu (FR-01 .. FR-08, `audit.jsonl`, `nghiem_thu.md`).
-* `docs/`: Tài liệu đặc tả `thiet_ke.md` và ma trận truy vết `truy_vet.csv`.
+## 4. Cấu Trúc Thư Mục
+* `fe/`: Giao diện React + Vite (OIDC Code + PKCE với `keycloak-js`, xem/sửa Đề cương & Môn học, Kiểm thử PEP, Nhật ký `IF-05`, Hiệu năng P95, Quản trị ghi danh lab).
+* `api/`: FastAPI Backend (`auth.py`, `pep.py`, `decision_core.py`, `facts.py`, `reason_helper.py`, `audit.py`, `db.py`, các `routers/` và 3 engine adapters).
+* `db/`: Lược đồ PostgreSQL 9 bảng (`schema.sql`) và dữ liệu seed idempotent (`seed.sql`).
+* `policies/`: Chính sách OPA hướng A (`opa/policy.rego`), Cedar (`cedar/policies.cedar`), Keycloak realm (`keycloak/realm-k6-lab.json`).
+* `data/`: Dữ liệu nguồn tham chiếu (`data.json`) và tập ca duy nhất (`cases.yaml`); `cedar_entities.json` chỉ là tệp tham khảo (khi chạy thật Cedar sinh entities động từ DB).
+* `scripts/`: `sync_keycloak.py` đồng bộ DB sang Keycloak Admin API.
+* `runner/`: `run_cases.py`, `run_e2e.py`, `benchmark.py`.
+* `tests/`: Kiểm thử tự động `test_nfr.py`.
+* `docs/`: Tài liệu thiết kế hợp đồng (`thiet_ke.md`) và ma trận truy vết (`truy_vet.csv`).
+* `evidence/`: Báo cáo kiểm thử, benchmark và nhật ký kiểm toán (`FR-01..FR-08`, `nghiem_thu.md`).
