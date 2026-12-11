@@ -4,12 +4,10 @@ import { RefreshCw, ScrollText } from 'lucide-react';
 export default function LogsTab({ logs, onRefresh }) {
   const [filterEngine, setFilterEngine] = useState('all');
   const [filterDecision, setFilterDecision] = useState('all');
-  const [filterSource, setFilterSource] = useState('all');
 
   const filtered = logs.filter((item) => {
     if (filterEngine !== 'all' && item.engine !== filterEngine) return false;
     if (filterDecision !== 'all' && item.decision !== filterDecision) return false;
-    if (filterSource !== 'all' && item.source !== filterSource) return false;
     return true;
   });
 
@@ -29,11 +27,6 @@ export default function LogsTab({ logs, onRefresh }) {
             <option value="allow">Allow</option>
             <option value="deny">Deny</option>
           </select>
-          <select className="ctrl" style={{ width: 'auto' }} value={filterSource} onChange={(e) => setFilterSource(e.target.value)}>
-            <option value="all">Mọi nguồn</option>
-            <option value="app">Ứng dụng (app)</option>
-            <option value="runner">Runner</option>
-          </select>
           <button className="btn btn-outline" onClick={onRefresh}>
             <RefreshCw size={14} /> Làm mới
           </button>
@@ -41,7 +34,7 @@ export default function LogsTab({ logs, onRefresh }) {
       </div>
 
       <p style={{ fontSize: 13, color: '#475569', marginTop: 0 }}>
-        Hiển thị <strong>{filtered.length}</strong> bản ghi từ bảng <code>decision_log</code> (PostgreSQL). Các lần lọc danh sách (<code>list_filter</code>) được tách riêng để không lẫn vào bằng chứng FR-07.
+        Hiển thị <strong>{filtered.length}</strong> bản ghi thao tác từ ứng dụng (<code>source = app</code>) trong bảng <code>decision_log</code>. Các lượt chạy <code>runner</code> và lọc danh sách (<code>list_filter</code>) vẫn được lưu trong DB để đối chiếu nhưng tách khỏi màn hình này.
       </p>
 
       <div className="table-wrap">

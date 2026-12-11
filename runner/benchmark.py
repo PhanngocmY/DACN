@@ -93,7 +93,7 @@ def main():
     print(f"⚙️  Engines: {', '.join(engines)}")
     print("=======================================================\n")
 
-    client = httpx.Client(timeout=10.0)
+    client = httpx.Client(timeout=60.0)
 
     # 1. Warm-up qua các ca
     print("⏳ Đang thực hiện warm-up connection và caches...")
@@ -120,6 +120,7 @@ def main():
         print(f"🚀 Đang đo engine: {e.upper()} ({args.iterations} lần)...")
         lat_a = []
         lat_b = []
+        error_count = 0
 
         for i in range(args.iterations):
             c = cases[i % len(cases)]
@@ -136,8 +137,13 @@ def main():
                     lat_a.append(d.get("latency_ms", 0.0))
                     if d.get("end_to_end_ms") is not None:
                         lat_b.append(d.get("end_to_end_ms", 0.0))
+                else:
+                    error_count += 1
             except Exception:
-                pass
+                error_count += 1
+
+        if error_count > 0:
+            print(f"⚠️ {e.upper()}: Có {error_count}/{args.iterations} request lỗi (503/timeout) trong lúc đo.")
 
         if not lat_a:
             print(f"❌ Không đo được dữ liệu cho engine {e}")

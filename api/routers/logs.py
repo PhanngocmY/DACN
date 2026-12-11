@@ -13,7 +13,7 @@ def get_decision_logs(
     limit: int = Query(default=100, ge=1, le=500),
     engine: Optional[str] = Query(default=None),
     decision: Optional[str] = Query(default=None),
-    source: Optional[str] = Query(default=None),
+    source: Optional[str] = Query(default="app"),
     include_list_filter: bool = Query(default=False),
 ):
     clauses = []
@@ -28,7 +28,7 @@ def get_decision_logs(
     if decision:
         clauses.append("decision = %s")
         params.append(decision)
-    if source:
+    if source and source != "all":
         clauses.append("source = %s")
         params.append(source)
 

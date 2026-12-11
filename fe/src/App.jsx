@@ -45,7 +45,7 @@ export default function App() {
         apiRequest('/api/me', { engine: selectedEngine, onUnauthorized: handleUnauthorized }),
         apiRequest('/api/syllabi', { engine: selectedEngine, onUnauthorized: handleUnauthorized }),
         apiRequest('/api/courses', { engine: selectedEngine, onUnauthorized: handleUnauthorized }),
-        apiRequest('/api/logs?limit=100', { engine: selectedEngine, onUnauthorized: handleUnauthorized }),
+        apiRequest('/api/logs?source=app&limit=100', { engine: selectedEngine, onUnauthorized: handleUnauthorized }),
         apiRequest('/api/benchmark', { engine: selectedEngine, onUnauthorized: handleUnauthorized }),
       ]);
       setProfile(meRes);
