@@ -1,0 +1,27 @@
+# Applied after the root Compose file. Expose only the Moodle gateway to browsers.
+services:
+  keycloak:
+    ports: !reset []
+    networks:
+      - login
+    volumes:
+      - type: bind
+        source: ./src/keycloak/themes/moodle
+        target: /opt/keycloak/themes/moodle
+        read_only: true
+        bind:
+          create_host_path: false
+  opa:
+    ports: !reset []
+  cedar:
+    ports: !reset []
+  decision-api:
+    environment:
+      KEYCLOAK_LAB_USER_PASSWORD: ""
+networks:
+  login:
+    internal: true
+volumes:
+  # Keycloak skips realm imports on existing DBs. Keep the previous lab intact.
+  keycloak_pgdata:
+    name: k6-sso-auth_moodle_realm_v2

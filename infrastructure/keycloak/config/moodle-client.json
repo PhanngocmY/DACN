@@ -1,0 +1,23 @@
+{
+  "clientId": "k6-moodle",
+  "protocol": "openid-connect",
+  "enabled": true,
+  "publicClient": true,
+  "standardFlowEnabled": true,
+  "implicitFlowEnabled": false,
+  "directAccessGrantsEnabled": false,
+  "redirectUris": ["http://127.0.0.1:18080/auth/k6/callback.php"],
+  "attributes": {"pkce.code.challenge.method": "S256"},
+  "defaultClientScopes": ["profile", "email", "roles", "basic"],
+  "protocolMappers": [{
+    "name": "decision-api-audience",
+    "protocol": "openid-connect",
+    "protocolMapper": "oidc-audience-mapper",
+    "config": {
+      "included.client.audience": "k6-decision-api",
+      "access.token.claim": "true",
+      "introspection.token.claim": "true",
+      "id.token.claim": "false"
+    }
+  }]
+}

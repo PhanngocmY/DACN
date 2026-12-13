@@ -1,0 +1,993 @@
+{
+  "timestamp": "2026-12-11T03:13:41.854548Z",
+  "api_url": "http://127.0.0.1:8000",
+  "cases_count": 15,
+  "engines": [
+    "keycloak",
+    "opa",
+    "cedar"
+  ],
+  "results": {
+    "CT01:keycloak": {
+      "request_id": "0e9e2cc6-3726-44fa-b944-8d39db321658",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.856633Z",
+      "latency_ms": 2.552,
+      "engine_latency_ms": 2.524,
+      "determining_policies": []
+    },
+    "CT01:opa": {
+      "request_id": "aae0f34f-7bda-4370-b9a8-8f85572bf5eb",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.860259Z",
+      "latency_ms": 1.588,
+      "engine_latency_ms": 1.567,
+      "determining_policies": []
+    },
+    "CT01:cedar": {
+      "request_id": "31f1eb70-901f-45d7-9e85-3290aca0a0d6",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_SYLLABUS_SAME_FACULTY",
+      "reason": "Giảng viên thuộc đúng Khoa chính quản lý đề cương.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.862535Z",
+      "latency_ms": 1.062,
+      "engine_latency_ms": 0.038,
+      "determining_policies": [
+        "fr01_syllabus_edit"
+      ]
+    },
+    "CT02:keycloak": {
+      "request_id": "2105b2a0-b630-4f33-b5cf-46f3de372739",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.864212Z",
+      "latency_ms": 1.914,
+      "engine_latency_ms": 1.896,
+      "determining_policies": []
+    },
+    "CT02:opa": {
+      "request_id": "daa878a1-5e35-4f43-81ac-529b10a733ee",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.866865Z",
+      "latency_ms": 1.366,
+      "engine_latency_ms": 1.349,
+      "determining_policies": []
+    },
+    "CT02:cedar": {
+      "request_id": "26b1d46e-9228-4d5e-a595-4828f3665066",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_SYLLABUS_SAME_FACULTY",
+      "reason": "Giảng viên thuộc đúng Khoa chính quản lý đề cương.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.868846Z",
+      "latency_ms": 1.026,
+      "engine_latency_ms": 0.034,
+      "determining_policies": [
+        "fr01_syllabus_view"
+      ]
+    },
+    "CT03:keycloak": {
+      "request_id": "7f09b989-b0fe-4b79-b9e3-c25a1793711d",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-TOAN-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.870565Z",
+      "latency_ms": 1.701,
+      "engine_latency_ms": 1.683,
+      "determining_policies": []
+    },
+    "CT03:opa": {
+      "request_id": "a8c10bf4-ba8e-4fb1-97c8-a644a4c9e845",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-TOAN-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.872922Z",
+      "latency_ms": 1.194,
+      "engine_latency_ms": 1.178,
+      "determining_policies": []
+    },
+    "CT03:cedar": {
+      "request_id": "76a58a80-48c6-4dbd-b18e-207d02cca095",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-TOAN-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.874699Z",
+      "latency_ms": 0.881,
+      "engine_latency_ms": 0.027,
+      "determining_policies": []
+    },
+    "CT04:keycloak": {
+      "request_id": "5bbde2dd-eb5e-4bfa-ae0a-751a24d6b0b8",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "gv_toan_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.876212Z",
+      "latency_ms": 1.633,
+      "engine_latency_ms": 1.615,
+      "determining_policies": []
+    },
+    "CT04:opa": {
+      "request_id": "e39ddba5-d414-4ab0-aa24-d089582783b8",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "gv_toan_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.878409Z",
+      "latency_ms": 1.194,
+      "engine_latency_ms": 1.177,
+      "determining_policies": []
+    },
+    "CT04:cedar": {
+      "request_id": "7ed36f02-9fe1-409d-b454-680db00b4904",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "gv_toan_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.880130Z",
+      "latency_ms": 1.012,
+      "engine_latency_ms": 0.026,
+      "determining_policies": []
+    },
+    "CT05:keycloak": {
+      "request_id": "a323598a-5528-4baf-9c0e-53a17418c2c3",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "sv_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.881671Z",
+      "latency_ms": 1.638,
+      "engine_latency_ms": 1.621,
+      "determining_policies": []
+    },
+    "CT05:opa": {
+      "request_id": "55f40af6-cfb8-475d-83ec-903d3f08b241",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "sv_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.883876Z",
+      "latency_ms": 1.114,
+      "engine_latency_ms": 1.098,
+      "determining_policies": []
+    },
+    "CT05:cedar": {
+      "request_id": "c18d3352-f68b-48ce-9367-a17e5a996e28",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "sv_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-CNTT-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.885501Z",
+      "latency_ms": 1.059,
+      "engine_latency_ms": 0.049,
+      "determining_policies": []
+    },
+    "CT06:keycloak": {
+      "request_id": "f7ecedfa-c361-404e-9bda-037f0cccbd5c",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "gv_kiem_2khoa",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-TOAN-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.887300Z",
+      "latency_ms": 1.906,
+      "engine_latency_ms": 1.885,
+      "determining_policies": []
+    },
+    "CT06:opa": {
+      "request_id": "ea11b49b-f79d-413d-92c7-9ed083971581",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "gv_kiem_2khoa",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-TOAN-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.890016Z",
+      "latency_ms": 1.429,
+      "engine_latency_ms": 1.411,
+      "determining_policies": []
+    },
+    "CT06:cedar": {
+      "request_id": "97ff3316-8fe8-437f-bf01-0907f18c4947",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "gv_kiem_2khoa",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-TOAN-001"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.892270Z",
+      "latency_ms": 1.073,
+      "engine_latency_ms": 0.036,
+      "determining_policies": []
+    },
+    "LM01:keycloak": {
+      "request_id": "585dbc86-e583-4618-8e87-af5dd33c74f5",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "keycloak",
+      "subject": "sv_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.894107Z",
+      "latency_ms": 1.787,
+      "engine_latency_ms": 1.767,
+      "determining_policies": []
+    },
+    "LM01:opa": {
+      "request_id": "060bd96f-896e-4875-b422-98fbc351615b",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "opa",
+      "subject": "sv_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.896704Z",
+      "latency_ms": 1.328,
+      "engine_latency_ms": 1.308,
+      "determining_policies": []
+    },
+    "LM01:cedar": {
+      "request_id": "f6ca2319-e091-47b8-b323-12a72c277c58",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_COURSE_ENROLLED",
+      "reason": "Sinh viên đang ghi danh hợp lệ trong khóa học.",
+      "engine": "cedar",
+      "subject": "sv_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.898823Z",
+      "latency_ms": 1.09,
+      "engine_latency_ms": 0.041,
+      "determining_policies": [
+        "fr03_course_view_enrolled"
+      ]
+    },
+    "LM02:keycloak": {
+      "request_id": "6e82e70f-a03a-460c-87a2-d59e9e0a6f39",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "sv_02",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.900672Z",
+      "latency_ms": 1.913,
+      "engine_latency_ms": 1.889,
+      "determining_policies": []
+    },
+    "LM02:opa": {
+      "request_id": "eaa82bc5-6f18-4ce4-bb13-4cc0f0ee62b2",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "sv_02",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.903402Z",
+      "latency_ms": 1.452,
+      "engine_latency_ms": 1.431,
+      "determining_policies": []
+    },
+    "LM02:cedar": {
+      "request_id": "bfe10fcf-17db-41c9-8472-32c33d08d739",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "sv_02",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.905581Z",
+      "latency_ms": 1.009,
+      "engine_latency_ms": 0.027,
+      "determining_policies": []
+    },
+    "LM03:keycloak": {
+      "request_id": "fe36fa12-e01b-46fb-b026-037e822ea4d5",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "sv_huy",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.907225Z",
+      "latency_ms": 2.03,
+      "engine_latency_ms": 2.011,
+      "determining_policies": []
+    },
+    "LM03:opa": {
+      "request_id": "ea366ca8-d5e8-48c9-a5e5-a0940ce19216",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "sv_huy",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.909917Z",
+      "latency_ms": 1.253,
+      "engine_latency_ms": 1.236,
+      "determining_policies": []
+    },
+    "LM03:cedar": {
+      "request_id": "0becfd23-7ec7-4d42-b1bc-be1f136efd8e",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "sv_huy",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.911787Z",
+      "latency_ms": 0.962,
+      "engine_latency_ms": 0.041,
+      "determining_policies": []
+    },
+    "LM04:keycloak": {
+      "request_id": "298fd375-0a85-4728-8c1e-adb80dbf46f1",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "sv_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.913446Z",
+      "latency_ms": 1.957,
+      "engine_latency_ms": 1.934,
+      "determining_policies": []
+    },
+    "LM04:opa": {
+      "request_id": "68944e1c-b7a8-482a-831f-7be155c27131",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "sv_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.916318Z",
+      "latency_ms": 1.233,
+      "engine_latency_ms": 1.213,
+      "determining_policies": []
+    },
+    "LM04:cedar": {
+      "request_id": "73b0a207-a8ec-4387-830f-11480d897d16",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "sv_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.918323Z",
+      "latency_ms": 1.216,
+      "engine_latency_ms": 0.035,
+      "determining_policies": []
+    },
+    "LM05:keycloak": {
+      "request_id": "46faea88-28f5-4f34-82a8-c8f9802f47a8",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.920384Z",
+      "latency_ms": 1.917,
+      "engine_latency_ms": 1.895,
+      "determining_policies": []
+    },
+    "LM05:opa": {
+      "request_id": "f8903fde-1b19-477b-9e67-3f903a1a4374",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.923441Z",
+      "latency_ms": 1.376,
+      "engine_latency_ms": 1.357,
+      "determining_policies": []
+    },
+    "LM05:cedar": {
+      "request_id": "82e52998-9041-47c7-8e53-1c3ade701619",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_COURSE_INSTRUCTOR",
+      "reason": "Giảng viên được phân công phụ trách khóa học.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.925473Z",
+      "latency_ms": 1.044,
+      "engine_latency_ms": 0.032,
+      "determining_policies": [
+        "fr05_course_view_instructor"
+      ]
+    },
+    "LM06:keycloak": {
+      "request_id": "b9099911-f1c1-4833-afe6-5c0bc814b8f1",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.927275Z",
+      "latency_ms": 2.245,
+      "engine_latency_ms": 2.219,
+      "determining_policies": []
+    },
+    "LM06:opa": {
+      "request_id": "7952a2c3-e71b-40ba-be5f-73c918854da1",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_POLICY_GRANTED",
+      "reason": "Chính sách phân quyền cho phép thực hiện thao tác.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.930466Z",
+      "latency_ms": 1.284,
+      "engine_latency_ms": 1.264,
+      "determining_policies": []
+    },
+    "LM06:cedar": {
+      "request_id": "4761fde2-f3d9-4bb1-b72f-d2356dd98c55",
+      "decision": "allow",
+      "allow": true,
+      "reason_code": "ALLOW_COURSE_INSTRUCTOR",
+      "reason": "Giảng viên được phân công phụ trách khóa học.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.932492Z",
+      "latency_ms": 0.994,
+      "engine_latency_ms": 0.031,
+      "determining_policies": [
+        "fr05_course_edit_instructor"
+      ]
+    },
+    "LM07:keycloak": {
+      "request_id": "153f8e8b-1420-4500-ad5b-c1da397638a4",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-GT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.934088Z",
+      "latency_ms": 1.895,
+      "engine_latency_ms": 1.875,
+      "determining_policies": []
+    },
+    "LM07:opa": {
+      "request_id": "6f41bbc0-b284-477f-bc92-e2c442615b7a",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-GT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.936710Z",
+      "latency_ms": 2.043,
+      "engine_latency_ms": 2.016,
+      "determining_policies": []
+    },
+    "LM07:cedar": {
+      "request_id": "4a43b078-7831-46ac-b8a2-ebeca705222d",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-GT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.939633Z",
+      "latency_ms": 1.078,
+      "engine_latency_ms": 0.031,
+      "determining_policies": []
+    },
+    "LM08:keycloak": {
+      "request_id": "4955c7e4-29da-4d8a-ae31-e3f25dcb7fce",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "keycloak",
+      "subject": "gv_toan_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.941356Z",
+      "latency_ms": 1.861,
+      "engine_latency_ms": 1.841,
+      "determining_policies": []
+    },
+    "LM08:opa": {
+      "request_id": "bb8843e7-1580-4e63-9304-f6185c5fb0b9",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "gv_toan_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.943930Z",
+      "latency_ms": 1.195,
+      "engine_latency_ms": 1.177,
+      "determining_policies": []
+    },
+    "LM08:cedar": {
+      "request_id": "b1612732-08c4-4459-a46e-f3a7aa6e3cae",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "cedar",
+      "subject": "gv_toan_01",
+      "action": "edit",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.945850Z",
+      "latency_ms": 0.91,
+      "engine_latency_ms": 0.023,
+      "determining_policies": []
+    },
+    "LM09:keycloak": {
+      "request_id": "bcc39e0b-10fb-4b27-b714-79cc386c1c90",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_UNKNOWN_SUBJECT",
+      "reason": "Chủ thể không tồn tại hoặc không hợp lệ trong hệ thống.",
+      "engine": "keycloak",
+      "subject": "khach_la",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.947352Z",
+      "latency_ms": 21.231,
+      "engine_latency_ms": 21.219,
+      "determining_policies": []
+    },
+    "LM09:opa": {
+      "request_id": "31be6b92-1536-4a2c-a762-aa9dbfc31690",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "khach_la",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.969769Z",
+      "latency_ms": 1.298,
+      "engine_latency_ms": 1.279,
+      "determining_policies": []
+    },
+    "LM09:cedar": {
+      "request_id": "1253497b-e8b8-4c59-8642-dbaac661f4d9",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_UNKNOWN_SUBJECT",
+      "reason": "Chủ thể không tồn tại hoặc không hợp lệ trong hệ thống.",
+      "engine": "cedar",
+      "subject": "khach_la",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-ATTT01"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.971898Z",
+      "latency_ms": 0.917,
+      "engine_latency_ms": 0.0,
+      "determining_policies": []
+    }
+  },
+  "boundary_results": {
+    "EDGE01:keycloak": {
+      "request_id": "9306f530-2f18-4add-944c-fc7e86943485",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_UNKNOWN_RESOURCE",
+      "reason": "Tài nguyên yêu cầu không tồn tại hoặc không được cấp quyền.",
+      "engine": "keycloak",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-UNKNOWN-999"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.973461Z",
+      "latency_ms": 1.773,
+      "engine_latency_ms": 1.755,
+      "determining_policies": []
+    },
+    "EDGE01:opa": {
+      "request_id": "1e057be6-739d-490d-9953-a92662415481",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-UNKNOWN-999"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.975929Z",
+      "latency_ms": 1.207,
+      "engine_latency_ms": 1.191,
+      "determining_policies": []
+    },
+    "EDGE01:cedar": {
+      "request_id": "bcdef620-a764-4d0b-b4c6-2d91cb62b2db",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_UNKNOWN_RESOURCE",
+      "reason": "Tài nguyên yêu cầu không tồn tại hoặc không được cấp quyền.",
+      "engine": "cedar",
+      "subject": "gv_cntt_01",
+      "action": "edit",
+      "resource": {
+        "type": "syllabus",
+        "id": "DC-UNKNOWN-999"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.977771Z",
+      "latency_ms": 0.795,
+      "engine_latency_ms": 0.0,
+      "determining_policies": []
+    },
+    "EDGE02:keycloak": {
+      "request_id": "671a6164-d698-4e61-be08-c6e4acac6cd1",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_UNKNOWN_RESOURCE",
+      "reason": "Tài nguyên yêu cầu không tồn tại hoặc không được cấp quyền.",
+      "engine": "keycloak",
+      "subject": "sv_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-UNKNOWN-999"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.979107Z",
+      "latency_ms": 1.613,
+      "engine_latency_ms": 1.596,
+      "determining_policies": []
+    },
+    "EDGE02:opa": {
+      "request_id": "129fc3e0-80b3-478f-aa84-8ab081d59216",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_POLICY_REJECTED",
+      "reason": "Không đủ quyền thực hiện thao tác trên tài nguyên theo chính sách hiện hành.",
+      "engine": "opa",
+      "subject": "sv_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-UNKNOWN-999"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.981454Z",
+      "latency_ms": 1.134,
+      "engine_latency_ms": 1.119,
+      "determining_policies": []
+    },
+    "EDGE02:cedar": {
+      "request_id": "07f4070f-415c-422b-b4f9-7fb215a2ec66",
+      "decision": "deny",
+      "allow": false,
+      "reason_code": "DENY_UNKNOWN_RESOURCE",
+      "reason": "Tài nguyên yêu cầu không tồn tại hoặc không được cấp quyền.",
+      "engine": "cedar",
+      "subject": "sv_01",
+      "action": "view",
+      "resource": {
+        "type": "course",
+        "id": "LMS-UNKNOWN-999"
+      },
+      "auth_mode": "lab_subject",
+      "timestamp": "2026-12-11T03:13:41.983212Z",
+      "latency_ms": 0.946,
+      "engine_latency_ms": 0.0,
+      "determining_policies": []
+    }
+  }
+}

@@ -1,0 +1,47 @@
+# Applied only by scripts/moodle-sso.sh to the separate k6-sso-lms project.
+x-plugin: &plugin
+  type: bind
+  source: ../../src/moodle/auth/k6
+  target: /var/www/html/auth/k6
+  read_only: true
+  bind:
+    create_host_path: false
+
+services:
+  init:
+    volumes: [*plugin]
+  cron:
+    volumes: [*plugin]
+  moodle:
+    volumes:
+      - *plugin
+      - type: bind
+        source: ../../data/moodle/subjects.json
+        target: /opt/k6-subjects.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [backend, authorization]
+    environment:
+      K6_ISSUER: ${K6_ISSUER:?Use scripts/moodle-sso.sh}
+      K6_BACKCHANNEL: http://keycloak:8080/realms/k6-lab
+      K6_API_URL: http://decision-api:8000
+  gateway:
+    networks: [login]
+    volumes:
+      - type: bind
+        source: ./config/nginx/login.conf
+        target: /etc/nginx/k6/login.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null --header='Host: 127.0.0.1:18080' http://127.0.0.1:8080/login/index.php?loginredirect=0"]
+
+networks:
+  login:
+    external: true
+    name: k6-sso-auth_login
+  authorization:
+    external: true
+    name: k6-sso-auth_authz_net

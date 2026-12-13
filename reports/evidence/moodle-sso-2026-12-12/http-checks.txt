@@ -1,0 +1,59 @@
+keycloak: 15/15 matched via Decision API
+opa: 15/15 matched via Decision API
+cedar: 15/15 matched via Decision API
+FR-07 audit verified: 45/45 records
+NFR-04 deny checks: 36 checked, 0 violations
+cedar
+gv_cntt_01 LMS-ATTT01 view allow PDP
+gv_cntt_01 LMS-ATTT01 edit allow PDP
+gv_cntt_01 LMS-GT01 view deny Moodle
+gv_toan_01 LMS-ATTT01 view deny Moodle
+gv_toan_01 LMS-GT01 view allow PDP
+gv_toan_01 LMS-GT01 edit allow PDP
+gv_kiem_2khoa LMS-ATTT01 view deny Moodle
+gv_kiem_2khoa LMS-GT01 view deny Moodle
+sv_01 LMS-ATTT01 view allow PDP
+sv_01 LMS-ATTT01 edit deny PDP
+sv_01 LMS-GT01 view deny Moodle
+sv_02 LMS-ATTT01 view deny Moodle
+sv_02 LMS-GT01 view allow PDP
+sv_02 LMS-GT01 edit deny PDP
+sv_huy LMS-ATTT01 view deny Moodle
+sv_huy LMS-GT01 view deny Moodle
+PASS Moodle SSO, enrolments and audited course decisions
+opa
+gv_cntt_01 LMS-ATTT01 view allow PDP
+gv_cntt_01 LMS-ATTT01 edit allow PDP
+gv_cntt_01 LMS-GT01 view deny Moodle
+gv_toan_01 LMS-ATTT01 view deny Moodle
+gv_toan_01 LMS-GT01 view allow PDP
+gv_toan_01 LMS-GT01 edit allow PDP
+gv_kiem_2khoa LMS-ATTT01 view deny Moodle
+gv_kiem_2khoa LMS-GT01 view deny Moodle
+sv_01 LMS-ATTT01 view allow PDP
+sv_01 LMS-ATTT01 edit deny PDP
+sv_01 LMS-GT01 view deny Moodle
+sv_02 LMS-ATTT01 view deny Moodle
+sv_02 LMS-GT01 view allow PDP
+sv_02 LMS-GT01 edit deny PDP
+sv_huy LMS-ATTT01 view deny Moodle
+sv_huy LMS-GT01 view deny Moodle
+PASS Moodle SSO, enrolments and audited course decisions
+keycloak
+gv_cntt_01 LMS-ATTT01 view allow PDP
+gv_cntt_01 LMS-ATTT01 edit allow PDP
+gv_cntt_01 LMS-GT01 view deny Moodle
+gv_toan_01 LMS-ATTT01 view deny Moodle
+gv_toan_01 LMS-GT01 view allow PDP
+gv_toan_01 LMS-GT01 edit allow PDP
+gv_kiem_2khoa LMS-ATTT01 view deny Moodle
+gv_kiem_2khoa LMS-GT01 view deny Moodle
+sv_01 LMS-ATTT01 view allow PDP
+sv_01 LMS-ATTT01 edit deny PDP
+sv_01 LMS-GT01 view deny Moodle
+sv_02 LMS-ATTT01 view deny Moodle
+sv_02 LMS-GT01 view allow PDP
+sv_02 LMS-GT01 edit deny PDP
+sv_huy LMS-ATTT01 view deny Moodle
+sv_huy LMS-GT01 view deny Moodle
+PASS Moodle SSO, enrolments and audited course decisions

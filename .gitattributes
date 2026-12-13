@@ -1,0 +1,7 @@
+# Shell scripts are executed by Linux containers, including on Docker Desktop hosts.
+*.sh text eol=lf
+
+# Preserve retained evidence bytes across operating systems.
+reports/evidence/** -text
+reports/evidence/SHA256SUMS text eol=lf
+docs/specifications/originals/SHA256SUMS text eol=lf

@@ -1,0 +1,18 @@
+PASS Moodle VI/EN, same-origin sign-in, no Keycloak administration routes
+gv_cntt_01 LMS-ATTT01 view allow 112c0d84-5d7d-4fbf-a7b7-8f89eb5cceff
+gv_cntt_01 LMS-ATTT01 edit allow a5e03911-a959-40e6-bd0f-210764b6f7e1
+gv_cntt_01 LMS-GT01 view deny 6f48cf66-bb63-49f5-b67b-4b29baddeb03
+gv_toan_01 LMS-ATTT01 view deny ba0942c5-d498-425a-82d3-006c787a76a0
+gv_toan_01 LMS-GT01 view allow b93ca1fb-8b92-4d75-90ac-c532d62d6a7c
+gv_toan_01 LMS-GT01 edit allow 98b1131c-fdcc-40fa-a0df-3ccb72545755
+gv_kiem_2khoa LMS-ATTT01 view deny 6590ab0b-48a6-430a-992d-7a3beb575cd9
+gv_kiem_2khoa LMS-GT01 view deny 1cb2ea6e-bffc-43e9-947f-1b72bf236765
+sv_01 LMS-ATTT01 view allow 09687cdb-e911-47a9-893c-d4b57257e50d
+sv_01 LMS-ATTT01 edit deny eefa5df0-87ee-4b0d-a51d-8ea8197e8a85
+sv_01 LMS-GT01 view deny 15e8a0db-bf0c-49b6-9721-b54f100c53b6
+sv_02 LMS-ATTT01 view deny 71e89226-24d5-4fd8-896a-c3a65c6f1866
+sv_02 LMS-GT01 view allow befc021c-f16c-49e6-a203-ba9763d0dbe0
+sv_02 LMS-GT01 edit deny 2571a7d1-1c0e-43b0-b866-d9b944e6fd17
+sv_huy LMS-ATTT01 view deny 91cb4c8c-b260-4a84-ba61-b92f3910a637
+sv_huy LMS-GT01 view deny a43e05b6-7a67-4ac4-8e77-ff7fad84ef10
+PASS Moodle login, 16 course checks, 48 linked audit rows

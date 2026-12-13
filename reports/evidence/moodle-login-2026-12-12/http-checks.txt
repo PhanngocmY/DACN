@@ -1,0 +1,18 @@
+PASS VI/EN SSO portal, separate administrator form, no guest sign-in
+gv_cntt_01 LMS-ATTT01 view allow PDP
+gv_cntt_01 LMS-ATTT01 edit allow PDP
+gv_cntt_01 LMS-GT01 view deny Moodle
+gv_toan_01 LMS-ATTT01 view deny Moodle
+gv_toan_01 LMS-GT01 view allow PDP
+gv_toan_01 LMS-GT01 edit allow PDP
+gv_kiem_2khoa LMS-ATTT01 view deny Moodle
+gv_kiem_2khoa LMS-GT01 view deny Moodle
+sv_01 LMS-ATTT01 view allow PDP
+sv_01 LMS-ATTT01 edit deny PDP
+sv_01 LMS-GT01 view deny Moodle
+sv_02 LMS-ATTT01 view deny Moodle
+sv_02 LMS-GT01 view allow PDP
+sv_02 LMS-GT01 edit deny PDP
+sv_huy LMS-ATTT01 view deny Moodle
+sv_huy LMS-GT01 view deny Moodle
+PASS Moodle SSO, enrolments and audited course decisions

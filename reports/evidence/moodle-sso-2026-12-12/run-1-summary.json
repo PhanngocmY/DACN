@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-12-12T04:37:00.134408Z",
+  "api_url": "http://127.0.0.1:18000",
+  "order_mode": "rotated",
+  "fr08_acceptance_compliant": false,
+  "warmup_rounds": 12,
+  "warmup_requests_per_engine": 168,
+  "measurement_rounds": 120,
+  "measurement_requests_per_engine": 1680,
+  "cases_per_round": 14,
+  "unknown_subject_case_ids": [],
+  "audit_logging_enabled": true,
+  "primary_metric": "client_ms",
+  "auth_mode": "bearer_jwt",
+  "concurrency": 1,
+  "keycloak_token_cache": "Pre-issued PKCE access tokens, introspected per request",
+  "clock_scope_disclosure": {
+    "client_ms": "End-to-end HTTP caller round-trip through POST /v1/authorize (identical scope across all 3 engines).",
+    "api_latency_ms": "Decision API adapter call wrapper (excludes subject resolution and audit write).",
+    "engine_latency_ms": "DIAGNOSTIC ONLY (HD §12): Cedar measures in-process Rust is_authorized(); OPA measures HTTP round-trip to /v1/data; Keycloak measures HTTP UMA round-trip or /token rejection on unknown subject LM09."
+  },
+  "machine_specs": {
+    "os": "Linux 6.18.67-1-lts (x86_64)",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cpu_cores": "12",
+    "ram": "15.4 GiB",
+    "python": "3.12.16",
+    "docker": "Docker version 29.10.1, build c48360f51c",
+    "git_head": "78e3f9f"
+  },
+  "engines": {
+    "keycloak": {
+      "samples": 1680,
+      "errors": 0,
+      "wall_seconds": 9.157,
+      "throughput_rps": 183.46,
+      "api_latency": {
+        "min_ms": 1.387,
+        "mean_ms": 2.482,
+        "p50_ms": 2.357,
+        "p90_ms": 3.424,
+        "p95_ms": 3.803,
+        "p99_ms": 4.798,
+        "max_ms": 13.041
+      },
+      "engine_latency": {
+        "min_ms": 1.373,
+        "mean_ms": 2.458,
+        "p50_ms": 2.335,
+        "p90_ms": 3.392,
+        "p95_ms": 3.776,
+        "p99_ms": 4.753,
+        "max_ms": 13.012
+      },
+      "client_latency": {
+        "min_ms": 3.035,
+        "mean_ms": 5.416,
+        "p50_ms": 5.263,
+        "p90_ms": 7.13,
+        "p95_ms": 7.674,
+        "p99_ms": 9.674,
+        "max_ms": 18.46
+      },
+      "stratified_client_latency": {
+        "known_subjects": {
+          "min_ms": 3.035,
+          "mean_ms": 5.416,
+          "p50_ms": 5.263,
+          "p90_ms": 7.13,
+          "p95_ms": 7.674,
+          "p99_ms": 9.674,
+          "max_ms": 18.46
+        },
+        "unknown_subjects": null,
+        "slowest_5pct_size": 84,
+        "unknown_in_slowest_5pct": 0
+      }
+    },
+    "opa": {
+      "samples": 1680,
+      "errors": 0,
+      "wall_seconds": 7.359,
+      "throughput_rps": 228.3,
+      "api_latency": {
+        "min_ms": 0.963,
+        "mean_ms": 1.39,
+        "p50_ms": 1.331,
+        "p90_ms": 1.708,
+        "p95_ms": 1.891,
+        "p99_ms": 2.203,
+        "max_ms": 2.928
+      },
+      "engine_latency": {
+        "min_ms": 0.948,
+        "mean_ms": 1.369,
+        "p50_ms": 1.31,
+        "p90_ms": 1.679,
+        "p95_ms": 1.863,
+        "p99_ms": 2.177,
+        "max_ms": 2.904
+      },
+      "client_latency": {
+        "min_ms": 2.75,
+        "mean_ms": 4.346,
+        "p50_ms": 4.287,
+        "p90_ms": 5.488,
+        "p95_ms": 5.872,
+        "p99_ms": 7.047,
+        "max_ms": 11.928
+      },
+      "stratified_client_latency": {
+        "known_subjects": {
+          "min_ms": 2.75,
+          "mean_ms": 4.346,
+          "p50_ms": 4.287,
+          "p90_ms": 5.488,
+          "p95_ms": 5.872,
+          "p99_ms": 7.047,
+          "max_ms": 11.928
+        },
+        "unknown_subjects": null,
+        "slowest_5pct_size": 84,
+        "unknown_in_slowest_5pct": 0
+      }
+    },
+    "cedar": {
+      "samples": 1680,
+      "errors": 0,
+      "wall_seconds": 6.777,
+      "throughput_rps": 247.88,
+      "api_latency": {
+        "min_ms": 0.734,
+        "mean_ms": 1.06,
+        "p50_ms": 1.012,
+        "p90_ms": 1.302,
+        "p95_ms": 1.432,
+        "p99_ms": 1.682,
+        "max_ms": 2.168
+      },
+      "engine_latency": {
+        "min_ms": 0.01,
+        "mean_ms": 0.031,
+        "p50_ms": 0.03,
+        "p90_ms": 0.039,
+        "p95_ms": 0.042,
+        "p99_ms": 0.057,
+        "max_ms": 0.073
+      },
+      "client_latency": {
+        "min_ms": 2.491,
+        "mean_ms": 4.001,
+        "p50_ms": 3.962,
+        "p90_ms": 5.018,
+        "p95_ms": 5.419,
+        "p99_ms": 6.4,
+        "max_ms": 8.381
+      },
+      "stratified_client_latency": {
+        "known_subjects": {
+          "min_ms": 2.491,
+          "mean_ms": 4.001,
+          "p50_ms": 3.962,
+          "p90_ms": 5.018,
+          "p95_ms": 5.419,
+          "p99_ms": 6.4,
+          "max_ms": 8.381
+        },
+        "unknown_subjects": null,
+        "slowest_5pct_size": 84,
+        "unknown_in_slowest_5pct": 0
+      }
+    }
+  }
+}

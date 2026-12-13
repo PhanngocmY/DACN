@@ -1,0 +1,43 @@
+digraph lab {
+  graph [newrank=true, bgcolor="#f6f9fc", pad=0.4, rankdir=TB, nodesep=0.35, ranksep=0.52,
+         fontname="DejaVu Sans Bold", fontsize=19, fontcolor="#122c48", labelloc=t,
+         label="K6    /    Đăng nhập và phân quyền khóa học\n "]
+  node [shape=box style="rounded,filled" margin="0.19,0.13" color="#c6d6e5" penwidth=1.3
+        fontname="DejaVu Sans" fontsize=11 fillcolor="white" fontcolor="#163652"]
+  edge [fontname="DejaVu Sans" fontsize=10 color="#507092" fontcolor="#334e66" arrowsize=0.7 penwidth=1.25]
+  user [label="Giảng viên   •   Sinh viên\nTrình duyệt" color="#163652" fillcolor="#163652" fontcolor=white]
+  subgraph cluster_lms {
+    label="01    MOODLE     /     k6-sso-lms" labeljust=l fontsize=12 color="#adc9e4" style="filled,rounded" fillcolor="#e9f2fc" margin=18
+    gate [label="Nginx   ·   18080"]
+    lms [label="Moodle 4.5.8\nGhi danh + capability"]
+    pep [label="auth_k6\nKiểm tra phiên và quyền" color="#1767b2" fillcolor="#1767b2" fontcolor=white]
+    db [label="PostgreSQL\nCSDL Moodle" shape=cylinder]
+    gate -> lms -> pep
+    lms -> db [dir=both]
+    {rank=same db pep}
+  }
+  subgraph cluster_auth {
+    label="02    DANH TÍNH VÀ QUYẾT ĐỊNH" labeljust=r fontsize=12 color="#9acdc7" style="filled,rounded" fillcolor="#e5f5f1" margin=18
+    kc [label="Keycloak nội bộ\nOIDC / k6-moodle" fillcolor="#07695c" color="#07695c" fontcolor=white]
+    kdb [label="PostgreSQL\nRealm k6-lab" shape=cylinder]
+    api [label="Decision API   ·   18000\nXác minh token → cả 3 engine" color="#07695c" fillcolor="#07695c" fontcolor=white]
+    audit [label="Audit JSONL\ncomparison_id + 3 request_id" shape=note]
+    uma [label="Keycloak UMA\nQuyền theo vai trò"]
+    opa [label="OPA\nRego + data.json"]
+    cedar [label="Cedar\nRust + policy + entity"]
+    {rank=same kc kdb}
+    {rank=same api audit}
+    kc -> kdb [dir=both]
+    kc -> api [dir=back label="  introspection"]
+    api -> audit
+    api -> {uma opa cedar}
+  }
+  bench [label="Benchmark HTTP\n14 ca OIDC   /   3 engine" color="#c68624" fillcolor="#fff4d9"]
+  user -> gate [label="  1    Mở khóa học"]
+  gate -> kc [label="  2    OIDC" dir=both]
+  pep -> kc [label="  3    Code + PKCE / JWKS" dir=both constraint=false]
+  pep -> api [label="  4    Bearer + view / edit\n  3/3 cho phép mới tiếp tục" dir=both]
+  bench -> api [style=dashed color="#b77919" label="  Đo riêng"]
+  {rank=same gate kc}
+  db -> pep [style=invis,weight=10]
+}

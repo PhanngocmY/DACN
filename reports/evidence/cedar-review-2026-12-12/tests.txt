@@ -1,0 +1,103 @@
+Host tests rerun with pinned Decision API dependencies
+Compose 5.8.1: root configuration OK
+Compose 5.8.1: decision-api configuration OK
+Compose 5.8.1: cedar-service configuration OK
+Compose 5.8.1: keycloak configuration OK
+Compose 5.8.1: moodle configuration OK
+Compose 5.8.1: opa configuration OK
+Existing Keycloak configuration retained.
+test_all_api_and_test_modules_compile_cleanly (test_decision_api.DecisionApiCoreStdlibTests.test_all_api_and_test_modules_compile_cleanly) ... ok
+test_audit_logger_append_query_and_metrics_separate_errors (test_decision_api.DecisionApiCoreStdlibTests.test_audit_logger_append_query_and_metrics_separate_errors) ... ok
+test_percentile_and_latency_summary_accuracy (test_decision_api.DecisionApiCoreStdlibTests.test_percentile_and_latency_summary_accuracy) ... ok
+test_reason_messages_are_nfr04_safe (test_decision_api.DecisionApiCoreStdlibTests.test_reason_messages_are_nfr04_safe) ... ok
+test_settings_from_env_defaults_and_overrides (test_decision_api.DecisionApiCoreStdlibTests.test_settings_from_env_defaults_and_overrides) ... ok
+test_authorize_compare_errors_and_dual_auth_modes (test_decision_api.DecisionApiEndpointTests.test_authorize_compare_errors_and_dual_auth_modes) ... Executing <Task pending name='Task-8' coro=<DecisionApiEndpointTests.test_authorize_compare_errors_and_dual_auth_modes() running at <repo>/tests/test_decision_api.py:259> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at <temp>/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py:712> cb=[_run_until_complete_cb() at <temp>/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py:181] created at <temp>/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py:100> took 0.198 seconds
+ok
+test_cedar_schema_policies_and_rust_default_paths (test_policy_conformance.PolicyMatrixAndNfrTests.test_cedar_schema_policies_and_rust_default_paths) ... ok
+test_keycloak_json_policies_match_all_15_shared_cases_and_boundaries (test_policy_conformance.PolicyMatrixAndNfrTests.test_keycloak_json_policies_match_all_15_shared_cases_and_boundaries) ... ok
+test_keycloak_policies_are_pure_json_and_referentially_valid (test_policy_conformance.PolicyMatrixAndNfrTests.test_keycloak_policies_are_pure_json_and_referentially_valid) ... ok
+test_keycloak_realm_matches_canonical_sample_data (test_policy_conformance.PolicyMatrixAndNfrTests.test_keycloak_realm_matches_canonical_sample_data) ... ok
+test_nfr01_no_hardcoded_lab_secrets_in_tracked_config_and_policies (test_policy_conformance.PolicyMatrixAndNfrTests.test_nfr01_no_hardcoded_lab_secrets_in_tracked_config_and_policies) ... ok
+test_nfr04_reason_codes_and_leakage_detector (test_policy_conformance.PolicyMatrixAndNfrTests.test_nfr04_reason_codes_and_leakage_detector) ... ok
+test_opa_policy_structure_test_coverage_and_server_lockdown (test_policy_conformance.PolicyMatrixAndNfrTests.test_opa_policy_structure_test_coverage_and_server_lockdown) ... ok
+test_sample_data_integrity (test_policy_conformance.PolicyMatrixAndNfrTests.test_sample_data_integrity) ... ok
+test_single_shared_cases_yaml_nfr02 (test_policy_conformance.PolicyMatrixAndNfrTests.test_single_shared_cases_yaml_nfr02) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.592s
+
+OK
+test_all_build_contexts_dockerfiles_and_bind_mounts_resolve_from_every_cwd (test_infrastructure.InfrastructureStandardsTests.test_all_build_contexts_dockerfiles_and_bind_mounts_resolve_from_every_cwd) ... ok
+test_all_stacks_have_uniform_layout_hardening_and_loopback_ports (test_infrastructure.InfrastructureStandardsTests.test_all_stacks_have_uniform_layout_hardening_and_loopback_ports) ... ok
+test_authz_stacks_have_no_manage_sh_wrappers_and_scripts_compile (test_infrastructure.InfrastructureStandardsTests.test_authz_stacks_have_no_manage_sh_wrappers_and_scripts_compile) ... ok
+test_cedar_opa_keycloak_mount_targets_match_dockerfile_env_and_cli_args (test_infrastructure.InfrastructureStandardsTests.test_cedar_opa_keycloak_mount_targets_match_dockerfile_env_and_cli_args) ... ok
+test_env_example_ports_match_verify_engines_defaults (test_infrastructure.InfrastructureStandardsTests.test_env_example_ports_match_verify_engines_defaults) ... ok
+test_keycloak_configure_and_render_from_pure_json_policies (test_infrastructure.InfrastructureStandardsTests.test_keycloak_configure_and_render_from_pure_json_policies) ... ok
+test_keycloak_postgres_and_admin_are_fully_customizable_via_env (test_infrastructure.InfrastructureStandardsTests.test_keycloak_postgres_and_admin_are_fully_customizable_via_env) ... ok
+test_markdown_relative_links_resolve_to_existing_targets (test_infrastructure.InfrastructureStandardsTests.test_markdown_relative_links_resolve_to_existing_targets) ... ok
+test_moodle_admin_user_comes_from_env_not_hardcoded (test_infrastructure.InfrastructureStandardsTests.test_moodle_admin_user_comes_from_env_not_hardcoded) ... ok
+test_root_docker_compose_includes_all_authz_engines_on_shared_network (test_infrastructure.InfrastructureStandardsTests.test_root_docker_compose_includes_all_authz_engines_on_shared_network) ... ok
+test_traceability_matrix_csv_covers_all_requirements_and_valid_code_paths (test_infrastructure.InfrastructureStandardsTests.test_traceability_matrix_csv_covers_all_requirements_and_valid_code_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.440s
+
+OK
+test_build_contexts_and_dockerfile_copy_sources_not_ignored (test_lab.LabConfigurationTests.test_build_contexts_and_dockerfile_copy_sources_not_ignored) ... ok
+test_catalog_matches_assignment_courses (test_lab.LabConfigurationTests.test_catalog_matches_assignment_courses) ... ok
+test_compose_dependencies_and_storage (test_lab.LabConfigurationTests.test_compose_dependencies_and_storage) ... ok
+test_container_opt_paths_are_installed_by_app_dockerfile (test_lab.LabConfigurationTests.test_container_opt_paths_are_installed_by_app_dockerfile) ... ok
+test_fixture_data_matches_canonical_sample_domain (test_lab.LabConfigurationTests.test_fixture_data_matches_canonical_sample_domain) ... ok
+test_lan_configuration_preserves_credentials (test_lab.LabConfigurationTests.test_lan_configuration_preserves_credentials) ... ok
+test_learning_plan_has_valid_bilingual_assessments_for_each_course (test_lab.LabConfigurationTests.test_learning_plan_has_valid_bilingual_assessments_for_each_course) ... ok
+test_nginx_gateway_config_matches_readonly_compose_topology (test_lab.LabConfigurationTests.test_nginx_gateway_config_matches_readonly_compose_topology) ... ok
+test_private_credentials_and_no_overwrite (test_lab.LabConfigurationTests.test_private_credentials_and_no_overwrite) ... ok
+test_shell_and_python_script_syntax (test_lab.LabConfigurationTests.test_shell_and_python_script_syntax) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.293s
+
+OK
+Cedar
+    Finished `test` profile [unoptimized] target(s) in 0.06s
+     Running unittests src/main.rs (<temp>/target/debug/deps/k6_cedar_service-edc38443897d6599)
+
+running 5 tests
+test tests::conflicting_enrolment_is_rejected_on_load ... ok
+test tests::policy_evaluation_error_cannot_grant_access ... ok
+test tests::unknown_resource_and_subject_are_denied_safely ... ok
+test tests::http_health_authorize_and_422_endpoints ... ok
+test tests::shared_cases_match_expected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{"status":"ok","engine":"cedar","cedar_lang_version":"4.7.0","policies_count":5,"entities_count":12}
+OPA
+Version: 1.9.0
+Build Commit: c49e670294e45bb3fd76b9e945cf821478a4bbfc
+Build Timestamp: 2025-09-26T08:53:51Z
+Build Hostname: 
+Go Version: go1.25.1
+Platform: linux/amd64
+Rego Version: v1
+WebAssembly: unavailable
+policies/opa/authz_test.rego:
+data.k6.authz_test.test_unknown_resource_denied: PASS (1.064719ms)
+data.k6.authz_test.test_lm06_assigned_lecturer_edit_course: PASS (1.115508ms)
+data.k6.authz_test.test_ct04_toan_lecturer_edit_cntt_syllabus_denied: PASS (1.149225ms)
+data.k6.authz_test.test_lm08_unassigned_lecturer_edit_other_course_denied: PASS (969.887µs)
+data.k6.authz_test.test_ct05_student_edit_syllabus_denied: PASS (825.225µs)
+data.k6.authz_test.test_ct01_lecturer_edit_own_faculty_syllabus: PASS (800.405µs)
+data.k6.authz_test.test_lm09_unknown_subject_denied: PASS (805.759µs)
+data.k6.authz_test.test_ct03_lecturer_edit_other_faculty_syllabus_denied: PASS (1.235629ms)
+data.k6.authz_test.test_lm07_unassigned_lecturer_view_other_course_denied: PASS (1.104907ms)
+data.k6.authz_test.test_system_authz_allows_decision_and_health_only: PASS (1.56048ms)
+data.k6.authz_test.test_lm02_unenrolled_student_view_course_denied: PASS (1.374417ms)
+data.k6.authz_test.test_lm04_enrolled_student_edit_course_denied: PASS (592.211µs)
+data.k6.authz_test.test_ct02_lecturer_view_own_faculty_syllabus: PASS (697.29µs)
+data.k6.authz_test.test_lm05_assigned_lecturer_view_course: PASS (729.128µs)
+data.k6.authz_test.test_lm03_withdrawn_student_view_course_denied: PASS (1.511339ms)
+data.k6.authz_test.test_ct06_dual_faculty_lecturer_edit_secondary_faculty_denied: PASS (785.875µs)
+data.k6.authz_test.test_lm01_enrolled_student_view_course: PASS (947.708µs)
+--------------------------------------------------------------------------------
+PASS: 17/17
