@@ -39,7 +39,8 @@ def main():
     print(f"📄 Tập ca: {args.cases_file}")
     print("=======================================================\n")
 
-    client = httpx.Client(timeout=10.0)
+    # > KEYCLOAK_TIMEOUT (45s) để nhận rõ err_503 từ API thay vì ngắt kết nối sớm.
+    client = httpx.Client(timeout=50.0)
     try:
         resp = client.get(f"{args.api_url}/health")
         if resp.status_code != 200:
@@ -52,7 +53,7 @@ def main():
     headers = ["CaID", "Yêu cầu", "Subject", "Action", "Resource", "Kỳ vọng"] + [e.upper() for e in engines] + ["Trạng thái"]
 
     total_matched = 0
-    engine_stats = {e: {"allow": 0, "deny": 0, "match": 0} for e in engines}
+    engine_stats = {e: {"allow": 0, "deny": 0, "error": 0, "match": 0} for e in engines}
 
     for c in cases:
         case_id = c["id"]
@@ -84,6 +85,8 @@ def main():
                 engine_stats[e]["allow"] += 1
             elif dec == "deny":
                 engine_stats[e]["deny"] += 1
+            else:
+                engine_stats[e]["error"] += 1
 
             if dec == expected:
                 engine_stats[e]["match"] += 1
@@ -101,7 +104,8 @@ def main():
     print("\n---------------- TỔNG HỢP KẾT QUẢ ----------------")
     for e in engines:
         st = engine_stats[e]
-        print(f"🔹 {e.upper()}: Allow = {st['allow']} | Deny = {st['deny']} | Khớp kỳ vọng = {st['match']}/{len(cases)}")
+        err_note = f" | Lỗi = {st['error']}" if st["error"] else ""
+        print(f"🔹 {e.upper()}: Allow = {st['allow']} | Deny = {st['deny']}{err_note} | Khớp kỳ vọng = {st['match']}/{len(cases)}")
     print(f"🎯 Tổng số ca khớp toàn diện cả {len(engines)} engine: {total_matched}/{len(cases)}")
     print("---------------------------------------------------\n")
 
@@ -116,7 +120,8 @@ def main():
                 f.write("## Thống Kê Từng Engine\n\n")
                 for e in engines:
                     st = engine_stats[e]
-                    f.write(f"- **{e.upper()}**: Allow: {st['allow']}, Deny: {st['deny']}, Khớp kỳ vọng: {st['match']}/{len(cases)}\n")
+                    err_note = f", Lỗi: {st['error']}" if st["error"] else ""
+                    f.write(f"- **{e.upper()}**: Allow: {st['allow']}, Deny: {st['deny']}{err_note}, Khớp kỳ vọng: {st['match']}/{len(cases)}\n")
             print(f"💾 Đã lưu kết quả nghiệm thu vào: {out_path}")
         except Exception as e:
             print(f"⚠️ Không thể ghi file {out_path}: {e}")

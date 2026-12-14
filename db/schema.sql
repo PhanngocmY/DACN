@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS decision_log (
     action VARCHAR(32) NOT NULL,
     resource_type VARCHAR(32) NOT NULL,
     resource_id VARCHAR(64) NOT NULL,
-    decision VARCHAR(16) NOT NULL CHECK (decision IN ('allow', 'deny')),
+    decision VARCHAR(16) NOT NULL CHECK (decision IN ('allow', 'deny', 'error')),
     reason TEXT NOT NULL,
     engine VARCHAR(32) NOT NULL,
     latency_ms DOUBLE PRECISION NOT NULL,

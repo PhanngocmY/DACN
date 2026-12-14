@@ -2,6 +2,8 @@ import argparse
 import json
 import os
 import sys
+from typing import Optional
+
 import httpx
 import numpy as np
 import yaml
@@ -21,6 +23,27 @@ def load_cases(cases_path: str):
     with open(cases_path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f)
     return data.get("cases", [])
+
+
+def prepare_benchmark_cases(cases):
+    """Loại các ca không gọi engine (như khach_la / LM09) khỏi vòng đo của cả 3 engine."""
+    valid = [c for c in cases if c.get("subject") != "khach_la"]
+    excluded = [c for c in cases if c.get("subject") == "khach_la"]
+    return valid, excluded
+
+
+def extract_valid_sample(status_code: int, body: Optional[dict]):
+    """Chỉ nhận mẫu HTTP 200 hợp lệ có decision != 'error' và latency_ms > 0."""
+    if status_code != 200 or not isinstance(body, dict):
+        return "error", None, None
+    if body.get("decision") == "error":
+        return "error", None, None
+    lat_a = body.get("latency_ms")
+    if lat_a is None or float(lat_a) <= 0.0:
+        return "zero", None, None
+    lat_b = body.get("end_to_end_ms")
+    lat_b_val = float(lat_b) if lat_b is not None and float(lat_b) > 0.0 else None
+    return "ok", float(lat_a), lat_b_val
 
 
 def get_machine_specs():
@@ -81,7 +104,11 @@ def main():
     if not os.path.exists(args.cases_file) and os.path.exists("data/cases.yaml"):
         args.cases_file = "data/cases.yaml"
 
-    cases = load_cases(args.cases_file)
+    all_cases = load_cases(args.cases_file)
+    cases, excluded_cases = prepare_benchmark_cases(all_cases)
+    if not cases:
+        raise RuntimeError("Không còn ca hợp lệ để đo benchmark sau khi lọc khach_la.")
+    excluded_ids = ", ".join(c.get("id", "?") for c in excluded_cases) or "không có"
     engines = [e.strip() for e in args.engines.split(",") if e.strip()]
     cpu_spec, mem_spec = get_machine_specs()
 
@@ -90,6 +117,7 @@ def main():
     print(f"💻 Cấu hình thử nghiệm: CPU: {cpu_spec} | RAM: {mem_spec}")
     print(f"🔥 Warm-up: {args.warmup} requests")
     print(f"🔁 Số lần lặp (N): {args.iterations} requests / engine")
+    print(f"🧹 Ca loại khỏi vòng đo (khach_la): {len(excluded_cases)} ({excluded_ids})")
     print(f"⚙️  Engines: {', '.join(engines)}")
     print("=======================================================\n")
 
@@ -115,12 +143,14 @@ def main():
     # 2. Đo chính thức
     table_a = []
     table_b = []
+    filter_summary = []
 
     for e in engines:
         print(f"🚀 Đang đo engine: {e.upper()} ({args.iterations} lần)...")
         lat_a = []
         lat_b = []
         error_count = 0
+        zero_count = 0
 
         for i in range(args.iterations):
             c = cases[i % len(cases)]
@@ -132,18 +162,28 @@ def main():
             }
             try:
                 resp = client.post(f"{args.api_url}/authorize", json=payload)
-                if resp.status_code == 200:
-                    d = resp.json()
-                    lat_a.append(d.get("latency_ms", 0.0))
-                    if d.get("end_to_end_ms") is not None:
-                        lat_b.append(d.get("end_to_end_ms", 0.0))
+                body = resp.json() if resp.status_code == 200 else None
+                kind, sample_a, sample_b = extract_valid_sample(resp.status_code, body)
+                if kind == "ok":
+                    lat_a.append(sample_a)
+                    if sample_b is not None:
+                        lat_b.append(sample_b)
+                elif kind == "zero":
+                    zero_count += 1
                 else:
                     error_count += 1
             except Exception:
                 error_count += 1
 
-        if error_count > 0:
-            print(f"⚠️ {e.upper()}: Có {error_count}/{args.iterations} request lỗi (503/timeout) trong lúc đo.")
+        if error_count > 0 or zero_count > 0:
+            print(
+                f"⚠️ {e.upper()}: Loại {error_count} mẫu lỗi (err_*/503/timeout) "
+                f"và {zero_count} mẫu <= 0 ms trên {args.iterations} lần lặp."
+            )
+        filter_summary.append(
+            f"- **{e.upper()}**: loại `{len(excluded_cases)}` ca không gọi engine ({excluded_ids}), "
+            f"`{error_count}` mẫu lỗi (`err_*`), `{zero_count}` mẫu `<= 0 ms`; giữ `{len(lat_a)}` mẫu hợp lệ."
+        )
 
         if not lat_a:
             print(f"❌ Không đo được dữ liệu cho engine {e}")
@@ -192,7 +232,15 @@ def main():
                 "mean_ms": round(mean_a, 3),
                 "min_ms": round(min_a, 3),
                 "max_ms": round(max_a, 3),
-                "config_json": {"cpu": cpu_spec, "ram": mem_spec, "warmup": args.warmup, "iterations": args.iterations},
+                "config_json": {
+                    "cpu": cpu_spec,
+                    "ram": mem_spec,
+                    "warmup": args.warmup,
+                    "iterations": args.iterations,
+                    "excluded_cases": [c.get("id") for c in excluded_cases],
+                    "filtered_error_samples": error_count,
+                    "filtered_zero_samples": zero_count,
+                },
             }
         )
 
@@ -216,7 +264,10 @@ def main():
                 f.write(f"- **Tham số đo**: Warm-up `{args.warmup}` lần, Lặp chính thức `N = {args.iterations}` lần / engine.\n\n")
                 f.write("## Mốc (A): Thời gian Engine (`latency_ms` — P95 chính)\n\n```\n" + rendered_a + "\n```\n\n")
                 f.write("## Mốc (B): Thời gian đầu-cuối trong Decision Core (`end_to_end_ms`)\n\n```\n" + rendered_b + "\n```\n\n")
-                f.write("## Ghi chú\n")
+                f.write("## Mẫu Bị Loại\n")
+                for line in filter_summary:
+                    f.write(line + "\n")
+                f.write("\n## Ghi chú\n")
                 f.write("- Không so sánh chung với Mốc (C) `request_total_ms` theo cảnh báo HD mục 12.\n")
                 f.write("- Keycloak sử dụng Token Cache để chỉ đo bước thẩm định quyền UMA Ticket.\n")
             print(f"💾 Đã lưu kết quả đo p95 vào: {out_path}")

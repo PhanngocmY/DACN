@@ -1,9 +1,12 @@
 import json
+import logging
 import os
 from datetime import datetime, timezone
 from typing import Optional
 
 from api import db
+
+logger = logging.getLogger("api.audit")
 
 
 class AuditLogger:
@@ -59,7 +62,7 @@ class AuditLogger:
                 ),
             )
         except Exception as e:
-            print(f"[AuditLogger] DB write warning: {e}")
+            logger.warning("[AuditLogger] DB write failed: %s", e)
 
         # 2. Ghi JSONL làm bằng chứng FR-07 (tách list_filter và shadow để không lẫn bằng chứng)
         if purpose in ("list_filter", "shadow"):
@@ -84,4 +87,4 @@ class AuditLogger:
             with open(self.log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         except Exception as e:
-            print(f"[AuditLogger] File write warning ({self.log_path}): {e}")
+            logger.warning("[AuditLogger] File write failed (%s): %s", self.log_path, e)

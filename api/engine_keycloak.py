@@ -3,7 +3,8 @@ import time
 from typing import Dict, Optional, Tuple
 
 import httpx
-from fastapi import HTTPException, status
+
+from api.errors import EngineUnavailableError
 
 
 class EngineKeycloak:
@@ -39,11 +40,8 @@ class EngineKeycloak:
         # username -> (access_token, expires_at_epoch)
         self.token_cache: Dict[str, Tuple[str, float]] = {}
 
-    def _service_unavailable(self, detail: str) -> HTTPException:
-        return HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=detail,
-        )
+    def _service_unavailable(self, detail: str) -> EngineUnavailableError:
+        return EngineUnavailableError("keycloak", detail)
 
     def get_user_token(self, username: str, force_refresh: bool = False) -> Optional[str]:
         if username == "khach_la":
