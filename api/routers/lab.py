@@ -31,6 +31,25 @@ def _require_lab_admin(x_lab_admin_key: Optional[str] = Header(default=None, ali
         )
 
 
+def _require_lecturer_or_admin(
+    user: AuthContext = Depends(get_current_user),
+    x_lab_admin_key: Optional[str] = Header(default=None, alias="X-Lab-Admin-Key"),
+) -> AuthContext:
+    _require_lab_mode()
+    expected = os.getenv("LAB_ADMIN_KEY", "k6-lab-admin-key")
+    if x_lab_admin_key and x_lab_admin_key == expected:
+        return user
+    if "giang_vien" in user.roles:
+        return user
+    row = db.fetch_one("SELECT role FROM app_user WHERE username = %s", (user.subject,))
+    if row is not None and row.get("role") == "giang_vien":
+        return user
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Chỉ giảng viên hoặc quản trị lab mới có quyền đổi engine mặc định.",
+    )
+
+
 @router.get("/engine")
 def get_lab_engine(user: AuthContext = Depends(get_current_user)):
     _require_lab_mode()
@@ -44,7 +63,7 @@ class EngineSwitchRequest(BaseModel):
 @router.post("/engine")
 def set_lab_engine(
     body: EngineSwitchRequest,
-    user: AuthContext = Depends(get_current_user),
+    user: AuthContext = Depends(_require_lecturer_or_admin),
 ):
     _require_lab_mode()
     try:

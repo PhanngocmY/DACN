@@ -15,11 +15,25 @@ function auth_k6_request(string $url, ?string $post = null, array $headers = [])
     if ($post !== null) {
         curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
     }
-    $body = curl_exec($ch);
-    if ($body === false || curl_getinfo($ch, CURLINFO_HTTP_CODE) !== 200) {
+    $raw = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($raw === false || $status === 0) {
         throw new RuntimeException('K6 back-channel unavailable');
     }
-    return json_decode($body, true, 32, JSON_THROW_ON_ERROR);
+    $decoded = null;
+    if ($raw !== '') {
+        try {
+            $decoded = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
+            if ($status === 200) {
+                throw new RuntimeException('Invalid K6 JSON response', 0, $e);
+            }
+        }
+    }
+    if ($status === 200 && !is_array($decoded)) {
+        throw new RuntimeException('Invalid K6 JSON payload');
+    }
+    return ['status' => $status, 'body' => is_array($decoded) ? $decoded : []];
 }
 
 function auth_k6_after_require_login($courseorid, $autologinguest, $cm, $setwantsurltome, $preventredirect) {

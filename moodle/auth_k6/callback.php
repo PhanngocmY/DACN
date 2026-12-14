@@ -14,14 +14,22 @@ if (!is_enabled_auth('k6') || !getenv('K6_ISSUER') || !getenv('K6_BACKCHANNEL') 
 try {
     $base = getenv('K6_BACKCHANNEL') . '/protocol/openid-connect';
     // Moodle sets arg_separator.output to &amp; for HTML. OAuth form encoding needs a literal ampersand.
-    $tokens = auth_k6_request($base . '/token', http_build_query([
+    $token_res = auth_k6_request($base . '/token', http_build_query([
         'grant_type' => 'authorization_code',
         'client_id' => 'k6-moodle',
         'redirect_uri' => $CFG->wwwroot . '/auth/k6/callback.php',
         'code_verifier' => $login['verifier'],
         'code' => $_POST['code'],
     ], '', '&'));
-    $jwks = auth_k6_request($base . '/certs');
+    if ($token_res['status'] !== 200) {
+        throw new RuntimeException();
+    }
+    $tokens = $token_res['body'];
+    $jwks_res = auth_k6_request($base . '/certs');
+    if ($jwks_res['status'] !== 200) {
+        throw new RuntimeException();
+    }
+    $jwks = $jwks_res['body'];
     $jwks['keys'] = array_filter($jwks['keys'], static function($key) {
         return ($key['use'] ?? '') === 'sig' && ($key['alg'] ?? '') === 'RS256';
     });

@@ -49,30 +49,41 @@ final class course_access {
             require_once($CFG->dirroot . '/auth/k6/lib.php');
             $resource = ['type' => 'course', 'id' => $course->shortname];
             try {
-                $reply = auth_k6_request(getenv('K6_API_URL') . '/api/authorize',
+                $response = auth_k6_request(getenv('K6_API_URL') . '/api/authorize',
                     json_encode(compact('action', 'resource'), JSON_THROW_ON_ERROR),
                     ['Content-Type: application/json', 'Authorization: Bearer ' . $session['token']]);
-                $status = self::decision_status($reply, $USER->username, $action, $course->shortname);
-                if ($status === 200) {
-                    self::$approved[$key] = true;
-                    return;
+                $http_code = $response['status'];
+                if ($http_code === 200) {
+                    $status = self::decision_status($response['body'], $USER->username, $action, $course->shortname);
+                    if ($status === 200) {
+                        self::$approved[$key] = true;
+                        return;
+                    }
+                } else if ($http_code === 401) {
+                    $status = 401;
+                } else if ($http_code === 403) {
+                    $status = 403;
+                } else {
+                    $status = 503;
                 }
             } catch (\Throwable $error) {
-                // Do not include tokens or upstream payloads in the page error.
+                // Do not include tokens or upstream payloads in the page error; never fail-open.
+                $status = 503;
             }
         }
+        $string_key = match ($status) {
+            401 => 'expired',
+            403 => 'accessdenied',
+            default => 'unavailable',
+        };
         // During after_config Moodle's exception renderer would turn a policy denial into HTTP 500.
         if (AJAX_SCRIPT || WS_SERVER || !in_array($SCRIPT, ['/course/view.php', '/course/edit.php'], true)) {
-            throw new \moodle_exception('accessdenied', 'auth_k6');
+            throw new \moodle_exception($string_key, 'auth_k6');
         }
         http_response_code($status);
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store');
-        $message = get_string(match ($status) {
-            401 => 'expired',
-            403 => 'accessdenied',
-            default => 'unavailable',
-        }, 'auth_k6');
+        $message = get_string($string_key, 'auth_k6');
         echo '<!doctype html><html lang="' . s(current_language()) . '"><meta charset="utf-8">';
         echo '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Moodle LMS</title>';
         echo '<main data-k6-status="' . $status . '"><h1>Moodle LMS</h1><p>' . s($message) . '</p>';

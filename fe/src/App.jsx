@@ -119,6 +119,8 @@ export default function App() {
   ];
 
   const currentNav = navItems.find((n) => n.id === activeTab);
+  const canSwitchEngine =
+    profile?.role === 'giang_vien' || (profile?.jwt_roles || []).includes('giang_vien');
 
   return (
     <div className="app-shell">
@@ -169,7 +171,14 @@ export default function App() {
                 <select
                   id="engine-select"
                   value={engine}
+                  disabled={!canSwitchEngine}
+                  title={
+                    canSwitchEngine
+                      ? 'Chọn engine phân quyền'
+                      : 'Chỉ giảng viên mới có quyền đổi engine'
+                  }
                   onChange={async (e) => {
+                    if (!canSwitchEngine) return;
                     const next = e.target.value;
                     if (labMode) {
                       try {
@@ -180,6 +189,7 @@ export default function App() {
                         });
                       } catch (err) {
                         console.error('Error updating active engine:', err);
+                        return;
                       }
                     }
                     setEngine(next);

@@ -123,3 +123,34 @@ def test_benchmark_excludes_khach_la_and_error_or_zero_samples():
     assert extract_valid_sample(
         200, {"decision": "allow", "latency_ms": 2.5, "end_to_end_ms": 3.1}
     ) == ("ok", 2.5, 3.1)
+
+
+def test_lab_engine_switch_blocks_student_and_allows_lecturer():
+    """#7: Chỉ giảng viên hoặc X-Lab-Admin-Key mới được đổi /api/lab/engine."""
+    from api.auth import AuthContext, get_current_user
+
+    client = TestClient(app)
+
+    student = AuthContext(subject="sv_01", roles=["sinh_vien"], khoa="CNTT", token="t")
+    app.dependency_overrides[get_current_user] = lambda: student
+    try:
+        with patch("api.routers.lab.db.fetch_one", return_value={"role": "sinh_vien"}):
+            denied = client.post("/api/lab/engine", json={"engine": "cedar"})
+        assert denied.status_code == 403
+
+        # Admin key vẫn đổi được
+        allowed_admin = client.post(
+            "/api/lab/engine",
+            json={"engine": "cedar"},
+            headers={"X-Lab-Admin-Key": os.getenv("LAB_ADMIN_KEY", "k6-lab-admin-key")},
+        )
+        assert allowed_admin.status_code == 200
+        assert allowed_admin.json() == {"engine": "cedar"}
+
+        lecturer = AuthContext(subject="gv_cntt_01", roles=["giang_vien"], khoa="CNTT", token="t")
+        app.dependency_overrides[get_current_user] = lambda: lecturer
+        allowed_gv = client.post("/api/lab/engine", json={"engine": "opa"})
+        assert allowed_gv.status_code == 200
+        assert allowed_gv.json() == {"engine": "opa"}
+    finally:
+        app.dependency_overrides.clear()
