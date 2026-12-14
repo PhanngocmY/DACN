@@ -20,6 +20,8 @@ pub struct AuthorizeRequest {
     pub subject: String,
     pub action: String,
     pub resource: ResourceRef,
+    #[serde(default)]
+    pub entities: Option<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
@@ -174,10 +176,21 @@ impl CedarEngine {
             EntityId::new(resource_id),
         );
 
+        let dynamic_entities;
+        let active_entities = if let Some(raw_entities) = &req.entities {
+            dynamic_entities = Entities::from_json_value(raw_entities.clone(), Some(&self.schema))
+                .map_err(|e| {
+                    ValidationError::InvalidInput(format!("invalid Cedar entities: {}", e))
+                })?;
+            &dynamic_entities
+        } else {
+            &self.entities
+        };
+
         // The lab only authorizes known users and resources, even with permissive policies.
-        let missing = if self.entities.get(&principal_uid).is_none() {
+        let missing = if active_entities.get(&principal_uid).is_none() {
             Some("DENY_UNKNOWN_SUBJECT")
-        } else if self.entities.get(&resource_uid).is_none() {
+        } else if active_entities.get(&resource_uid).is_none() {
             Some("DENY_UNKNOWN_RESOURCE")
         } else {
             None
@@ -204,7 +217,7 @@ impl CedarEngine {
         let started = Instant::now();
         let response =
             self.authorizer
-                .is_authorized(&cedar_request, &self.policies, &self.entities);
+                .is_authorized(&cedar_request, &self.policies, active_entities);
         let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
         // Cedar can skip an errored policy. Treat even an apparent allow as an engine failure.
         if response.diagnostics().errors().next().is_some() {
