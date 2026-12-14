@@ -19,10 +19,22 @@ services:
       MOODLE_URL: "http://localhost:8082"
     volumes:
       - *k6_plugin
+      - type: bind
+        source: ./container/bootstrap/lab.php
+        target: /opt/lab.php
+        read_only: true
+        bind:
+          create_host_path: false
 
   cron:
     volumes:
       - *k6_plugin
+      - type: bind
+        source: ./container/bootstrap/lab.php
+        target: /opt/lab.php
+        read_only: true
+        bind:
+          create_host_path: false
 
   moodle:
     environment:
@@ -32,6 +44,12 @@ services:
       K6_BACKCHANNEL: "http://keycloak:8080/realms/${KEYCLOAK_REALM:-k6-lab}"
     volumes:
       - *k6_plugin
+      - type: bind
+        source: ./container/bootstrap/lab.php
+        target: /opt/lab.php
+        read_only: true
+        bind:
+          create_host_path: false
     networks:
       - backend
       - default
