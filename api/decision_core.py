@@ -6,6 +6,7 @@ from api.audit import AuditLogger
 from api.engine_cedar import EngineCedar
 from api.engine_keycloak import EngineKeycloak
 from api.engine_opa import EngineOPA
+from api.errors import EngineUnavailableError
 from api.facts import fetch_facts
 from api.reason_helper import ReasonHelper
 
@@ -64,15 +65,33 @@ class DecisionCore:
         b_start = time.perf_counter()
         facts = fetch_facts(subject, resource_type, resource_id)
 
-        decision, latency_ms = self._run_engine(
-            engine=engine,
-            subject=subject,
-            action=action,
-            resource_type=resource_type,
-            resource_id=resource_id,
-            facts=facts,
-            bearer_token=bearer_token,
-        )
+        try:
+            decision, latency_ms = self._run_engine(
+                engine=engine,
+                subject=subject,
+                action=action,
+                resource_type=resource_type,
+                resource_id=resource_id,
+                facts=facts,
+                bearer_token=bearer_token,
+            )
+        except EngineUnavailableError as exc:
+            end_to_end_ms = (time.perf_counter() - b_start) * 1000.0
+            self.audit_logger.log(
+                subject=subject,
+                action=action,
+                resource_type=resource_type,
+                resource_id=resource_id,
+                decision="error",
+                reason=f"ENGINE_UNAVAILABLE: {exc.detail}",
+                engine=engine,
+                latency_ms=0.0,
+                end_to_end_ms=end_to_end_ms,
+                request_total_ms=request_total_ms,
+                source=source,
+                purpose=purpose,
+            )
+            raise
         end_to_end_ms = (time.perf_counter() - b_start) * 1000.0
 
         reason = self.reason_helper.evaluate_reason(

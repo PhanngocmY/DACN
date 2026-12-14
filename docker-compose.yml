@@ -53,6 +53,28 @@ services:
     ports:
       - "${OPA_PORT:-8181}:8181"
 
+  cedar-service:
+    build:
+      context: ./integrations/academic-zero-trust-authz-platform/src/cedar-service
+      dockerfile: ../../infrastructure/cedar-service/docker/app.Dockerfile
+    environment:
+      CEDAR_BIND_ADDR: "0.0.0.0:8182"
+      CEDAR_SCHEMA_PATH: "/policies/schema.cedarschema"
+      CEDAR_POLICIES_PATH: "/policies/policies.cedar"
+      CEDAR_DATA_PATH: "/data/data.json"
+    volumes:
+      - ./policies/cedar/policies.cedar:/policies/policies.cedar:ro
+      - ./integrations/academic-zero-trust-authz-platform/policies/cedar/schema.cedarschema:/policies/schema.cedarschema:ro
+      - ./integrations/academic-zero-trust-authz-platform/data/sample/data.json:/data/data.json:ro
+    ports:
+      - "127.0.0.1:${CEDAR_PORT:-8182}:8182"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8182/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
   api:
     build: .
     user: "${UID:-1000}:${GID:-1000}"
@@ -74,6 +96,8 @@ services:
       LAB_ADMIN_KEY: "${LAB_ADMIN_KEY:-k6-lab-admin-key}"
       CORS_ALLOW_ORIGINS: "${CORS_ALLOW_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
       CEDAR_POLICIES_PATH: "/app/policies/cedar/policies.cedar"
+      CEDAR_URL: "${CEDAR_URL:-http://cedar-service:8182}"
+      CEDAR_BACKEND: "${CEDAR_BACKEND:-http}"
     volumes:
       - ./data:/app/data:ro
       - ./policies:/app/policies:ro
@@ -88,6 +112,8 @@ services:
       opa:
         condition: service_started
       keycloak:
+        condition: service_healthy
+      cedar-service:
         condition: service_healthy
 
   fe:

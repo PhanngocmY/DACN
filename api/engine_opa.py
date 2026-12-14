@@ -4,6 +4,8 @@ from typing import Any, Dict, Optional, Tuple
 
 import httpx
 
+from api.errors import EngineUnavailableError
+
 
 class EngineOPA:
     def __init__(self, opa_url: Optional[str] = None):
@@ -39,10 +41,12 @@ class EngineOPA:
             resp = self.client.post(self.opa_url, json=payload)
             elapsed_ms = (time.perf_counter() - start_time) * 1000.0
 
+            if resp.status_code >= 500:
+                raise EngineUnavailableError("opa", f"HTTP {resp.status_code}")
             if resp.status_code == 200 and resp.json().get("result") is True:
                 return "allow", elapsed_ms
             return "deny", elapsed_ms
+        except EngineUnavailableError:
+            raise
         except Exception as e:
-            elapsed_ms = (time.perf_counter() - start_time) * 1000.0
-            print(f"[EngineOPA] Error: {e}")
-            return "deny", elapsed_ms
+            raise EngineUnavailableError("opa", e.__class__.__name__) from e

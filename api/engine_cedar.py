@@ -3,6 +3,10 @@ import os
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+import httpx
+
+from api.errors import EngineUnavailableError
+
 try:
     import cedarpy
     from cedarpy import Decision
@@ -12,10 +16,18 @@ except ImportError:
 
 
 class EngineCedar:
-    def __init__(self, policies_path: Optional[str] = None):
+    def __init__(
+        self,
+        policies_path: Optional[str] = None,
+        cedar_url: Optional[str] = None,
+        backend: Optional[str] = None,
+    ):
         self.policies_path = policies_path or os.getenv(
             "CEDAR_POLICIES_PATH", "/app/policies/cedar/policies.cedar"
         )
+        self.cedar_url = (cedar_url or os.getenv("CEDAR_URL", "http://cedar-service:8182")).rstrip("/")
+        self.backend = (backend or os.getenv("CEDAR_BACKEND", "http")).strip().lower()
+        self.client = httpx.Client(timeout=5.0)
         self.policies_str = ""
         self._load_policies()
 
@@ -70,7 +82,7 @@ class EngineCedar:
                         entities.append(
                             {
                                 "uid": {"type": "User", "id": uid},
-                                "attrs": {},
+                                "attrs": {"role": "", "khoa": ""},
                                 "parents": [],
                             }
                         )
@@ -102,11 +114,55 @@ class EngineCedar:
         facts: Dict[str, Any],
     ) -> Tuple[str, float]:
         """
-        Thực thi phân quyền bằng Cedar nhúng (cedarpy) với entities sinh động từ DB.
-        Trả về: (decision ["allow"|"deny"], latency_ms)
+        Thực thi phân quyền bằng Cedar (http qua cedar-service hoặc embedded cedarpy).
+        Trả về: (decision ["allow"|"deny"], latency_ms); raise EngineUnavailableError khi lỗi.
         """
+        if self.backend == "embedded":
+            return self._authorize_embedded(subject, action, resource_type, resource_id, facts)
+        return self._authorize_http(subject, action, resource_type, resource_id, facts)
+
+    def _authorize_http(
+        self,
+        subject: str,
+        action: str,
+        resource_type: str,
+        resource_id: str,
+        facts: Dict[str, Any],
+    ) -> Tuple[str, float]:
+        entities = json.loads(self.build_entities(subject, resource_type, resource_id, facts))
+        payload = {
+            "subject": subject,
+            "action": action,
+            "resource": {"type": resource_type.lower(), "id": resource_id},
+            "entities": entities,
+        }
+        start_time = time.perf_counter()
+        try:
+            resp = self.client.post(f"{self.cedar_url}/v1/authorize", json=payload)
+            elapsed_ms = (time.perf_counter() - start_time) * 1000.0
+            if resp.status_code >= 500:
+                raise EngineUnavailableError("cedar", f"HTTP {resp.status_code}")
+            if resp.status_code != 200:
+                raise EngineUnavailableError("cedar", f"unexpected HTTP {resp.status_code}")
+            body = resp.json()
+            if not isinstance(body, dict) or not isinstance(body.get("allow"), bool):
+                raise EngineUnavailableError("cedar", "invalid response body")
+            return ("allow" if body["allow"] else "deny"), elapsed_ms
+        except EngineUnavailableError:
+            raise
+        except Exception as e:
+            raise EngineUnavailableError("cedar", e.__class__.__name__) from e
+
+    def _authorize_embedded(
+        self,
+        subject: str,
+        action: str,
+        resource_type: str,
+        resource_id: str,
+        facts: Dict[str, Any],
+    ) -> Tuple[str, float]:
         if not cedarpy:
-            return "deny", 0.0
+            raise EngineUnavailableError("cedar", "cedarpy not installed")
 
         res_type = "Syllabus" if resource_type.lower() == "syllabus" else "Course"
         entities_str = self.build_entities(subject, resource_type, resource_id, facts)
@@ -130,6 +186,5 @@ class EngineCedar:
             if result.decision == Decision.Allow:
                 return "allow", elapsed_ms
             return "deny", elapsed_ms
-        except Exception:
-            elapsed_ms = (time.perf_counter() - start_time) * 1000.0
-            return "deny", elapsed_ms
+        except Exception as e:
+            raise EngineUnavailableError("cedar", e.__class__.__name__) from e

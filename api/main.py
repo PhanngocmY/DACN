@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from api import db
 from api.auth import AuthContext, get_current_user
 from api.decision_core import decision_core
+from api.errors import EngineUnavailableError
 from api.models import AuthenticatedDecisionRequest, DecisionRequest, DecisionResponse
 from api.pep import ForbiddenDecisionError, resolve_engine
 from api.routers import bench, courses, lab, logs, me, syllabi
@@ -39,6 +40,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(EngineUnavailableError)
+async def engine_unavailable_handler(_request: Request, exc: EngineUnavailableError):
+    return JSONResponse(
+        status_code=503,
+        content={
+            "decision": "error",
+            "allow": False,
+            "reason_code": "ENGINE_UNAVAILABLE",
+            "engine": exc.engine,
+            "detail": exc.detail,
+        },
+    )
 
 
 @app.exception_handler(ForbiddenDecisionError)
