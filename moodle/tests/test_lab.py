@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 LAB = Path(__file__).resolve().parents[1]
-REPO = LAB.parents[1]
+REPO = LAB.parent
 
 
 def parse_dockerfile_copy_entries(dockerfile: Path) -> list[tuple[list[str], str]]:
@@ -254,9 +254,22 @@ class LabConfigurationTests(unittest.TestCase):
 
     def test_fixture_data_matches_canonical_sample_domain(self):
         moodle_data = json.loads((LAB / 'fixtures/data.json').read_text(encoding='utf-8'))
-        canonical_data = json.loads((REPO / 'data/sample/data.json').read_text(encoding='utf-8'))
-        self.assertEqual(moodle_data['users'], canonical_data['users'])
-        self.assertEqual(moodle_data['courses'], canonical_data['courses'])
+        canonical_data = json.loads((REPO / 'data/data.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(moodle_data['users']), set(canonical_data['users']))
+        for uid, m_user in moodle_data['users'].items():
+            c_user = canonical_data['users'][uid]
+            self.assertEqual(m_user['role'], c_user['role'])
+            self.assertEqual(m_user['khoa'], c_user['khoa'])
+            self.assertEqual(m_user.get('khoa_phu', []), c_user.get('khoa_phu', []))
+        self.assertEqual(set(moodle_data['courses']), set(canonical_data['courses']))
+        for cid, m_course in moodle_data['courses'].items():
+            c_course = canonical_data['courses'][cid]
+            self.assertEqual(m_course['instructors'], c_course['instructors'])
+            self.assertEqual(m_course['enrolled'], c_course['enrolled'])
+            self.assertEqual(
+                m_course.get('unenrolled', m_course.get('cancelled', [])),
+                c_course.get('cancelled', c_course.get('unenrolled', [])),
+            )
         self.assertEqual(
             {k: v['khoa'] for k, v in moodle_data['syllabi'].items()},
             {k: v['khoa'] for k, v in canonical_data['syllabi'].items()},

@@ -101,7 +101,7 @@ async fn authorize_handler(
 fn configured_path(name: &str, default: &str) -> PathBuf {
     env::var_os(name).map(PathBuf::from).unwrap_or_else(|| {
         Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../..")
+            .join("..")
             .join(default)
     })
 }
@@ -122,7 +122,7 @@ async fn main() {
     let source_path = entities_override
         .as_ref()
         .map(PathBuf::from)
-        .unwrap_or_else(|| configured_path("CEDAR_DATA_PATH", "data/sample/data.json"));
+        .unwrap_or_else(|| configured_path("CEDAR_DATA_PATH", "data/data.json"));
     let bind_addr = env::var("CEDAR_BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:8182".to_string());
 
     let engine = CedarEngine::from_files(
@@ -212,11 +212,11 @@ mod tests {
     }
 
     fn load_sample_engine() -> CedarEngine {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         CedarEngine::from_files(
             &root.join("policies/cedar/schema.cedarschema"),
             &root.join("policies/cedar/policies.cedar"),
-            &root.join("data/sample/data.json"),
+            &root.join("data/data.json"),
             false,
         )
         .expect("sample CedarEngine must load and validate cleanly")
@@ -225,8 +225,8 @@ mod tests {
     #[test]
     fn shared_cases_match_expected() {
         let engine = load_sample_engine();
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let yaml_src = std::fs::read_to_string(root.join("data/sample/cases.yaml"))
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let yaml_src = std::fs::read_to_string(root.join("data/cases.yaml"))
             .expect("cases.yaml must exist");
         let parsed: CasesFile =
             serde_yaml::from_str(&yaml_src).expect("cases.yaml must parse cleanly");
@@ -247,6 +247,7 @@ mod tests {
                 subject: case.subject.clone(),
                 action: case.action.clone(),
                 resource: case.resource.clone(),
+                entities: None,
             };
             let res = engine
                 .authorize(&req)
@@ -292,7 +293,7 @@ mod tests {
     #[test]
     fn conflicting_enrolment_is_rejected_on_load() {
         let mut data: serde_json::Value =
-            serde_json::from_str(include_str!("../../../data/sample/data.json")).unwrap();
+            serde_json::from_str(include_str!("../../data/data.json")).unwrap();
         data["courses"]["LMS-ATTT01"]["unenrolled"] = serde_json::json!(["sv_01"]);
         let result = crate::domain::entities_json(&data.to_string());
         assert!(result.unwrap_err().contains("conflicting enrolment"));
@@ -300,8 +301,8 @@ mod tests {
 
     #[tokio::test]
     async fn policy_evaluation_error_cannot_grant_access() {
-        let schema = include_str!("../../../policies/cedar/schema.cedarschema");
-        let entities = include_str!("../../../data/examples/cedar-entities.json");
+        let schema = include_str!("../../policies/cedar/schema.cedarschema");
+        let entities = include_str!("../../data/cedar_entities.json");
         let policies = r#"
             permit (principal, action == Action::"edit", resource is Syllabus);
             forbid (principal, action == Action::"edit", resource is Syllabus)
@@ -334,6 +335,7 @@ mod tests {
                     resource_type: "syllabus".to_string(),
                     id: "DC-UNKNOWN-999".to_string(),
                 },
+                entities: None,
             })
             .expect("valid request shape");
         assert!(!unknown_syllabus.allow);
@@ -347,6 +349,7 @@ mod tests {
                     resource_type: "course".to_string(),
                     id: "LMS-UNKNOWN-999".to_string(),
                 },
+                entities: None,
             })
             .expect("valid request shape");
         assert!(!unknown_course.allow);
@@ -360,6 +363,7 @@ mod tests {
                     resource_type: "course".to_string(),
                     id: "LMS-ATTT01".to_string(),
                 },
+                entities: None,
             })
             .expect("valid request shape");
         assert!(!unknown_subj.allow);
@@ -374,6 +378,7 @@ mod tests {
                     resource_type: "syllabus".to_string(),
                     id: "DC-CNTT-001".to_string(),
                 },
+                entities: None,
             })
             .expect("valid request shape");
         assert!(primary_ok.allow);
