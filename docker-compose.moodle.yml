@@ -5,24 +5,42 @@
 #   docker compose --env-file integrations/academic-zero-trust-authz-platform/infrastructure/moodle/.env \
 #     -f integrations/academic-zero-trust-authz-platform/infrastructure/moodle/docker-compose.yml \
 #     -f docker-compose.moodle.yml up -d --build
+x-k6-plugin: &k6_plugin
+  type: bind
+  source: ../../src/moodle/auth/k6
+  target: /var/www/html/auth/k6
+  read_only: true
+  bind:
+    create_host_path: false
+
 services:
+  init:
+    environment:
+      MOODLE_URL: "http://localhost:8082"
+    volumes:
+      - *k6_plugin
+
+  cron:
+    volumes:
+      - *k6_plugin
+
   moodle:
     environment:
-      MOODLE_URL: "${MOODLE_URL:-http://localhost:8082}"
+      MOODLE_URL: "http://localhost:8082"
       K6_API_URL: "http://api:8000"
       K6_ISSUER: "${KEYCLOAK_PUBLIC_URL:-http://localhost:8080}/realms/${KEYCLOAK_REALM:-k6-lab}"
       K6_BACKCHANNEL: "http://keycloak:8080/realms/${KEYCLOAK_REALM:-k6-lab}"
     volumes:
-      - ./integrations/academic-zero-trust-authz-platform/src/moodle/auth/k6:/var/www/html/auth/k6:ro
+      - *k6_plugin
     networks:
       - backend
       - default
 
   gateway:
-    ports: !reset
-      - "127.0.0.1:${MOODLE_PORT:-8082}:8080"
+    ports: !override
+      - "0.0.0.0:8082:8080"
     environment:
-      MOODLE_URL: "${MOODLE_URL:-http://localhost:8082}"
+      MOODLE_URL: "http://localhost:8082"
 
 networks:
   default:
