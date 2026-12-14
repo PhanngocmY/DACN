@@ -15,7 +15,7 @@ services:
       - default
 
   gateway:
-    ports:
+    ports: !reset
       - "127.0.0.1:${MOODLE_PORT:-8082}:8080"
     environment:
       MOODLE_URL: "${MOODLE_URL:-http://localhost:8082}"
