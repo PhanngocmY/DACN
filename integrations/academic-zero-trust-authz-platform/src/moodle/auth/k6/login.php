@@ -14,7 +14,6 @@ redirect(new moodle_url(getenv('K6_ISSUER') . '/protocol/openid-connect/auth', [
     'client_id' => 'k6-moodle',
     'redirect_uri' => $CFG->wwwroot . '/auth/k6/callback.php',
     'ui_locales' => current_language() === 'vi' ? 'vi' : 'en',
-    'prompt' => 'login',
     'scope' => 'openid profile email',
     'response_type' => 'code',
     'response_mode' => 'form_post',

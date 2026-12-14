@@ -32,20 +32,38 @@ if (!$manual || !enrol_is_enabled('manual')) {
     throw new RuntimeException('Enable the manual enrolment plugin before running the fixture.');
 }
 
+$sso = (bool)getenv('K6_ISSUER');
+$auth = $sso ? 'k6' : 'manual';
+if ($sso && !is_enabled_auth('k6')) {
+    if ($check || !exists_auth_plugin('k6')) {
+        throw new RuntimeException('Missing or disabled auth_k6 plugin.');
+    }
+    set_config('auth', trim($CFG->auth . ',k6', ','));
+}
 $users = [];
 foreach (array_keys($data['users']) as $name) {
     $identity = ['username' => $name, 'mnethostid' => $CFG->mnet_localhost_id];
     if (!$check && !$DB->record_exists('user', $identity)) {
         user_create_user((object)($identity + [
-            'password' => getenv('LAB_USER_PASSWORD'),
+            'password' => $sso ? AUTH_PASSWORD_NOT_CACHED : getenv('LAB_USER_PASSWORD'),
             'firstname' => $name,
             'lastname' => 'Lab',
             'email' => $name . '@lab.invalid',
-            'auth' => 'manual',
+            'auth' => $auth,
             'confirmed' => 1,
-        ]));
+        ]), !$sso);
     }
-    $users[$name] = $DB->get_record('user', $identity + ['deleted' => 0], '*', MUST_EXIST);
+    $record = $DB->get_record('user', $identity + ['deleted' => 0], '*', MUST_EXIST);
+    if (!$check && $sso && ($record->auth !== 'k6' || $record->password !== AUTH_PASSWORD_NOT_CACHED)) {
+        $DB->update_record('user', (object)[
+            'id' => $record->id,
+            'auth' => 'k6',
+            'password' => AUTH_PASSWORD_NOT_CACHED,
+        ]);
+        $record->auth = 'k6';
+        $record->password = AUTH_PASSWORD_NOT_CACHED;
+    }
+    $users[$name] = $record;
 }
 
 $categories = [];
