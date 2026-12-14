@@ -17,13 +17,30 @@ class ForbiddenDecisionError(Exception):
         self.end_to_end_ms = end_to_end_ms
 
 
+_active_engine: Optional[str] = None
+
+
+def get_active_engine() -> str:
+    env_engine = os.getenv("AUTH_ENGINE", "opa").strip().lower()
+    engine = (_active_engine or env_engine).strip().lower()
+    return engine if engine in VALID_ENGINES else "opa"
+
+
+def set_active_engine(engine: str) -> str:
+    global _active_engine
+    chosen = engine.strip().lower()
+    if chosen not in VALID_ENGINES:
+        raise ValueError(f"Engine '{engine}' không được hỗ trợ.")
+    _active_engine = chosen
+    return chosen
+
+
 def resolve_engine(x_auth_engine: Optional[str] = Header(default=None, alias="X-Auth-Engine")) -> str:
     """
     Xác định engine thực thi:
-    - Mặc định lấy AUTH_ENGINE từ cấu hình (opa).
+    - Mặc định lấy engine đang chọn ở runtime (khởi tạo từ AUTH_ENGINE).
     - Header X-Auth-Engine chỉ có hiệu lực khi LAB_MODE=true và chỉ nhận opa|cedar|keycloak.
     """
-    default_engine = os.getenv("AUTH_ENGINE", "opa").strip().lower()
     lab_mode = os.getenv("LAB_MODE", "true").strip().lower() == "true"
 
     if x_auth_engine and lab_mode:
@@ -35,9 +52,7 @@ def resolve_engine(x_auth_engine: Optional[str] = Header(default=None, alias="X-
             )
         return chosen
 
-    if default_engine not in VALID_ENGINES:
-        return "opa"
-    return default_engine
+    return get_active_engine()
 
 
 def _resource_exists(resource_type: str, resource_id: str) -> bool:

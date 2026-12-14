@@ -55,11 +55,20 @@ export default function App() {
       setBenchmarks(benchRes.latest || []);
 
       if (labMode) {
-        const catRes = await apiRequest('/api/lab/catalog', {
-          engine: selectedEngine,
-          onUnauthorized: handleUnauthorized,
-        });
+        const [catRes, engRes] = await Promise.all([
+          apiRequest('/api/lab/catalog', {
+            engine: selectedEngine,
+            onUnauthorized: handleUnauthorized,
+          }),
+          apiRequest('/api/lab/engine', {
+            engine: selectedEngine,
+            onUnauthorized: handleUnauthorized,
+          }),
+        ]);
         setCatalog(catRes);
+        if (engRes?.engine && engRes.engine !== selectedEngine) {
+          setEngine(engRes.engine);
+        }
       }
     } catch (err) {
       if (err.status !== 401) {
@@ -160,10 +169,24 @@ export default function App() {
                 <select
                   id="engine-select"
                   value={engine}
-                  onChange={(e) => setEngine(e.target.value)}
+                  onChange={async (e) => {
+                    const next = e.target.value;
+                    if (labMode) {
+                      try {
+                        await apiRequest('/api/lab/engine', {
+                          method: 'POST',
+                          body: { engine: next },
+                          onUnauthorized: handleUnauthorized,
+                        });
+                      } catch (err) {
+                        console.error('Error updating active engine:', err);
+                      }
+                    }
+                    setEngine(next);
+                  }}
                 >
                   <option value="opa">OPA (Rego)</option>
-                  <option value="cedar">Cedar (Embedded)</option>
+                  <option value="cedar">Cedar (Rust / HTTP)</option>
                   <option value="keycloak">Keycloak (UMA)</option>
                 </select>
               </div>

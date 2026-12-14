@@ -2,10 +2,12 @@ import os
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
+from pydantic import BaseModel
 
 from api import db
 from api.auth import AuthContext, get_current_user
 from api.models import EnrollmentUpdateRequest
+from api.pep import get_active_engine, set_active_engine
 from scripts.sync_keycloak import sync_db_to_keycloak
 
 router = APIRouter(prefix="/api/lab", tags=["Lab Tools"])
@@ -27,6 +29,28 @@ def _require_lab_admin(x_lab_admin_key: Optional[str] = Header(default=None, ali
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Khóa quản trị lab (X-Lab-Admin-Key) không hợp lệ.",
         )
+
+
+@router.get("/engine")
+def get_lab_engine(user: AuthContext = Depends(get_current_user)):
+    _require_lab_mode()
+    return {"engine": get_active_engine()}
+
+
+class EngineSwitchRequest(BaseModel):
+    engine: str
+
+
+@router.post("/engine")
+def set_lab_engine(
+    body: EngineSwitchRequest,
+    user: AuthContext = Depends(get_current_user),
+):
+    _require_lab_mode()
+    try:
+        return {"engine": set_active_engine(body.engine)}
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
 @router.get("/catalog")
