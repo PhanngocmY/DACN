@@ -1,13 +1,8 @@
 # Override để chạy Moodle (cổng 8082) nối chung mạng với stack DACN.
-# Bước 1: Chạy DACN ở root: docker compose up -d --wait
-# Bước 2: Tạo .env Moodle (1 lần): bash integrations/academic-zero-trust-authz-platform/infrastructure/moodle/manage.sh configure
-# Bước 3: Chạy Moodle:
-#   docker compose --env-file integrations/academic-zero-trust-authz-platform/infrastructure/moodle/.env \
-#     -f integrations/academic-zero-trust-authz-platform/infrastructure/moodle/docker-compose.yml \
-#     -f docker-compose.moodle.yml up -d --build
+# Dùng qua: bash scripts/moodle.sh {configure|up|seed|down|ps|logs}
 x-k6-plugin: &k6_plugin
   type: bind
-  source: ../../src/moodle/auth/k6
+  source: ./auth_k6
   target: /var/www/html/auth/k6
   read_only: true
   bind:

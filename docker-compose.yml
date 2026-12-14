@@ -55,8 +55,8 @@ services:
 
   cedar-service:
     build:
-      context: ./integrations/academic-zero-trust-authz-platform/src/cedar-service
-      dockerfile: ../../infrastructure/cedar-service/docker/app.Dockerfile
+      context: ./cedar-service
+      dockerfile: Dockerfile
     environment:
       CEDAR_BIND_ADDR: "0.0.0.0:8182"
       CEDAR_SCHEMA_PATH: "/policies/schema.cedarschema"
@@ -64,8 +64,8 @@ services:
       CEDAR_DATA_PATH: "/data/data.json"
     volumes:
       - ./policies/cedar/policies.cedar:/policies/policies.cedar:ro
-      - ./integrations/academic-zero-trust-authz-platform/policies/cedar/schema.cedarschema:/policies/schema.cedarschema:ro
-      - ./integrations/academic-zero-trust-authz-platform/data/sample/data.json:/data/data.json:ro
+      - ./policies/cedar/schema.cedarschema:/policies/schema.cedarschema:ro
+      - ./data/data.json:/data/data.json:ro
     ports:
       - "127.0.0.1:${CEDAR_PORT:-8182}:8182"
     healthcheck:
