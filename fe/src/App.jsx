@@ -169,6 +169,15 @@ export default function App() {
               </div>
             )}
 
+            <a
+              className="btn btn-outline"
+              href={import.meta.env.VITE_MOODLE_URL || 'http://localhost:8082'}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Mở Moodle LMS
+            </a>
+
             <div className="user-pill">
               <User size={15} />
               <span>
