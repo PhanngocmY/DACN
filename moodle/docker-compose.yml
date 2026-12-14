@@ -106,7 +106,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - 'authority=$${MOODLE_URL#http://}; wget -qO /dev/null --header="Host: $${authority%/}" http://127.0.0.1:8080/login/index.php'
+        - 'authority=$${MOODLE_URL#http://}; wget -qO /dev/null --header="Host: $${authority%/}" http://127.0.0.1:8080/login/index.php?loginredirect=0'
       interval: 10s
       timeout: 5s
       retries: 12

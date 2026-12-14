@@ -1,22 +1,22 @@
 Ma_Yeu_Cau,Tieu_De,Tap_Tin_Cai_Dat,Tap_Tin_Kiem_Thu_Va_Bang_Chung
 FR-01,Phân quyền xem và sửa đề cương theo Khoa,policies/opa/policy.rego; policies/cedar/policies.cedar; api/routers/syllabi.py,runner/run_cases.py; runner/run_e2e.py; evidence/ket_qua_kiem_thu.md (CT01..CT04)
-FR-02,Mặc định từ chối thao tác ngoài Khoa và ca biên CT06,policies/opa/policy.rego; policies/cedar/policies.cedar; api/pep.py,evidence/ket_qua_kiem_thu.md; evidence/FR-06/ket_qua_e2e.md (CT03..CT06)
-FR-03,Sinh viên chỉ xem khóa học đã ghi danh active,policies/opa/policy.rego; policies/cedar/policies.cedar; api/routers/courses.py,evidence/ket_qua_kiem_thu.md; evidence/FR-06/ket_qua_e2e.md (LM01; EX01)
-FR-04,Từ chối SV chưa/hủy ghi danh và không sửa; từ chối 401 khi không có token,policies/opa/policy.rego; api/auth.py; api/pep.py,evidence/ket_qua_kiem_thu.md; evidence/FR-06/ket_qua_e2e.md (LM02..LM04; LM09; AU01..AU03)
-FR-05,Giảng viên chỉ xem và sửa khóa học phụ trách,policies/opa/policy.rego; policies/cedar/policies.cedar; api/routers/courses.py,evidence/ket_qua_kiem_thu.md; evidence/FR-06/ket_qua_e2e.md (LM05..LM08)
-FR-06,Kiểm thử chéo đồng nhất giữa 3 engine qua /authorize và E2E,runner/run_cases.py; runner/run_e2e.py; data/cases.yaml,evidence/ket_qua_kiem_thu.md; evidence/FR-06/ket_qua_e2e.md
-FR-07,Ghi nhật ký kiểm toán quyết định đủ 8 trường vào DB và JSONL,api/audit.py; api/decision_core.py; api/routers/logs.py,evidence/audit.jsonl; evidence/FR-07/; bảng decision_log
-FR-08,Đo độ trễ p95 công bằng cho Mốc (A) và (B) trên cùng tập ca lặp N=1000,runner/benchmark.py; api/routers/bench.py,evidence/ket_qua_do_do_tre_p95.md; evidence/FR-08/; bảng benchmark_run
-NFR-01,Bảo mật thông tin lab; không chứa URL/tài khoản trường hay Moodle thật,.env.example; .gitignore; policies/keycloak/realm-k6-lab.json,tests/test_nfr.py; docs/thiet_ke.md
-NFR-02,Sử dụng tập dữ liệu DB và ca kiểm thử cases.yaml duy nhất,db/schema.sql; db/seed.sql; data/cases.yaml,tests/test_nfr.py; data/cases.yaml
-NFR-03,Khả năng tái lập 100% trên máy sạch với Docker Compose,docker-compose.yml; Dockerfile; fe/Dockerfile; README.md,evidence/nghiem_thu.md
-NFR-04,Thông báo lý do từ chối chung chung không rò rỉ dữ liệu người khác,api/reason_helper.py; api/pep.py; api/routers/courses.py,tests/test_nfr.py; docs/thiet_ke.md
-IF-01,Giao diện API quyết định dùng chung (/authorize và /api/authorize),api/main.py; api/decision_core.py; api/models.py,docs/thiet_ke.md
-IF-02,Tích hợp Keycloak OIDC PKCE và Authorization Services (UMA),api/auth.py; api/engine_keycloak.py; scripts/sync_keycloak.py,policies/keycloak/realm-k6-lab.json
+FR-02,Mặc định từ chối thao tác ngoài Khoa và ca biên CT06,policies/opa/policy.rego; policies/cedar/policies.cedar; api/pep.py,evidence/ket_qua_kiem_thu.md (CT03..CT06)
+FR-03,Sinh viên chỉ xem khóa học đã ghi danh active,policies/opa/policy.rego; policies/cedar/policies.cedar; api/routers/courses.py; moodle/auth_k6/classes/course_access.php; moodle/auth_k6/lib.php,evidence/ket_qua_kiem_thu.md (LM01; EX01)
+FR-04,Từ chối SV chưa/hủy ghi danh và không sửa; từ chối 401 khi không có token,policies/opa/policy.rego; api/auth.py; api/pep.py; moodle/auth_k6/classes/course_access.php,evidence/ket_qua_kiem_thu.md (LM02..LM04; LM09); data/cases.yaml (AU01..AU03)
+FR-05,Giảng viên chỉ xem và sửa khóa học phụ trách,policies/opa/policy.rego; policies/cedar/policies.cedar; api/routers/courses.py; moodle/auth_k6/classes/course_access.php,evidence/ket_qua_kiem_thu.md (LM05..LM08)
+FR-06,Kiểm thử chéo đồng nhất giữa 3 engine qua /authorize và E2E,runner/run_cases.py; runner/run_e2e.py; data/cases.yaml,evidence/ket_qua_kiem_thu.md; evidence/FR-07/audit_45_cases.jsonl
+FR-07,Ghi nhật ký kiểm toán quyết định đủ 8 trường vào DB và JSONL,api/audit.py; api/decision_core.py; api/routers/logs.py,logs/audit.jsonl (runtime); evidence/FR-07/audit_45_cases.jsonl; tests/test_api_and_runner.py; bảng decision_log
+FR-08,Đo độ trễ p95 công bằng cho Mốc (A) và (B) trên cùng tập ca lặp N=1000,runner/benchmark.py; api/routers/bench.py,evidence/ket_qua_do_do_tre_p95.md; tests/test_api_and_runner.py; bảng benchmark_run
+NFR-01,Bảo mật thông tin lab; không chứa URL/tài khoản trường hay Moodle thật,.env.example; .gitignore; policies/keycloak/realm-k6-lab.json,tests/test_nfr.py; moodle/tests/test_lab.py; docs/thiet_ke.md
+NFR-02,Sử dụng tập dữ liệu DB và ca kiểm thử cases.yaml duy nhất,db/schema.sql; db/seed.sql; data/cases.yaml; moodle/fixtures/data.json,tests/test_nfr.py; moodle/tests/test_lab.py
+NFR-03,Khả năng tái lập 100% trên máy sạch với Docker Compose,docker-compose.yml; Dockerfile; cedar-service/Dockerfile; fe/Dockerfile; moodle/docker-compose.yml; moodle/docker-compose.dacn.yml; scripts/moodle.sh; README.md,evidence/nghiem_thu.md; moodle/tests/test_lab.py
+NFR-04,Thông báo lý do từ chối chung chung không rò rỉ dữ liệu người khác,api/reason_helper.py; api/pep.py; api/routers/courses.py; moodle/auth_k6/classes/course_access.php,tests/test_nfr.py; docs/thiet_ke.md
+IF-01,Giao diện API quyết định dùng chung (/authorize và /api/authorize),api/main.py; api/decision_core.py; api/models.py; moodle/auth_k6/classes/course_access.php,docs/HOP_DONG_AUTHORIZE.md; docs/thiet_ke.md; tests/test_api_and_runner.py
+IF-02,Tích hợp Keycloak OIDC PKCE và Authorization Services (UMA),api/auth.py; api/engine_keycloak.py; scripts/sync_keycloak.py; moodle/auth_k6/auth.php; moodle/auth_k6/login.php; moodle/auth_k6/callback.php,policies/keycloak/realm-k6-lab.json; docs/auth-flow.md
 IF-03,Tích hợp Open Policy Agent (OPA hướng A input.facts),api/engine_opa.py; policies/opa/policy.rego,docker-compose.yml
-IF-04,Tích hợp Cedar Engine (cedarpy nhúng + dynamic entities từ DB),api/engine_cedar.py; policies/cedar/policies.cedar,Dockerfile; tests/test_nfr.py
-IF-05,Giao diện FE mẫu CTĐT và màn hình Nhật ký quyết định,fe/src/App.jsx; fe/src/components/LogsTab.jsx; fe/src/components/ResourcesTab.jsx,fe/Dockerfile
+IF-04,Tích hợp Cedar Engine (cedar-service Rust + dynamic entities từ DB; fallback cedarpy),cedar-service/src/main.rs; api/engine_cedar.py; policies/cedar/policies.cedar; policies/cedar/schema.cedarschema,cedar-service/Dockerfile; tests/test_nfr.py
+IF-05,Giao diện FE mẫu CTĐT và màn hình Nhật ký quyết định,fe/src/App.jsx; fe/src/components/LogsTab.jsx; fe/src/components/ResourcesTab.jsx; fe/src/components/BenchmarkTab.jsx; fe/src/components/LabAdminTab.jsx,fe/Dockerfile
 DR-01,Mô hình dữ liệu người dùng và vai trò trong PostgreSQL,db/schema.sql (app_user; khoa; user_khoa_phu),db/seed.sql
 DR-02,Mô hình dữ liệu đề cương đào tạo theo Khoa,db/schema.sql (syllabus),db/seed.sql
 DR-03,Mô hình dữ liệu lớp học và ghi danh (active/cancelled),db/schema.sql (course; course_instructor; enrollment),db/seed.sql
-DR-04,Mô hình bản ghi nhật ký kiểm toán quyết định (8 trường + A/B/C),db/schema.sql (decision_log); api/audit.py,evidence/audit.jsonl
+DR-04,Mô hình bản ghi nhật ký kiểm toán quyết định (8 trường + A/B/C + error),db/schema.sql (decision_log); db/migrations/001_decision_log_allow_error.sql; api/audit.py,logs/audit.jsonl; evidence/FR-07/audit_45_cases.jsonl

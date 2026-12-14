@@ -1,12 +1,15 @@
 # Hợp đồng chung `POST /api/authorize`
 
-Tài liệu này mô tả giao diện chuẩn giữa **PEP** (React FE, Moodle `auth_k6`, hoặc dịch vụ khác) và **Decision API** của DACN (`api/main.py`).
+Tài liệu này mô tả giao diện chuẩn giữa **PEP** (Moodle `auth_k6`, React FE, hoặc dịch vụ tích hợp khác) và **Decision API** của DACN ([`api/main.py`](../api/main.py)).
 
 ## 1. Endpoint chính: `POST /api/authorize`
 
 - **Xác thực:** Bắt buộc header `Authorization: Bearer <access_token>` (Keycloak JWT).
-- **Cách lấy `subject`:** API trích xuất `subject` từ JWT đã xác thực (`api/auth.py`), **không tin `subject` trong body** ở chế độ thường.
-- **Engine thực thi:** Mặc định lấy từ biến môi trường `AUTH_ENGINE` (`opa` | `cedar` | `keycloak`). Khi `LAB_MODE=true`, client có thể ghi đè qua header `X-Auth-Engine`. Chỉ chạy **một** engine cho mỗi request.
+- **Cách lấy `subject`:** API trích xuất `subject` từ claim `preferred_username` trong JWT đã xác thực chữ ký ([`api/auth.py`](../api/auth.py)), **không nhận `subject` từ body**.
+- **Chọn engine thực thi (chỉ chạy đúng 1 engine / request):** Theo thứ tự ưu tiên:
+  1. Trường `engine` tùy chọn trong JSON body (`"opa"` | `"cedar"` | `"keycloak"`).
+  2. Header `X-Auth-Engine` (chỉ có hiệu lực khi `LAB_MODE=true`).
+  3. Engine đang chọn ở runtime qua `POST /api/lab/engine` (hoặc mặc định `AUTH_ENGINE` trong `.env`, mặc định `opa`).
 
 ### Request Body
 ```json
@@ -21,6 +24,7 @@ Tài liệu này mô tả giao diện chuẩn giữa **PEP** (React FE, Moodle `
 - `action`: `"view"` hoặc `"edit"`.
 - `resource.type`: `"course"` hoặc `"syllabus"`.
 - `resource.id`: Mã tài nguyên. Với Moodle, **quy ước `course.shortname` == `resource.id`** (ví dụ `LMS-ATTT01`).
+- `engine` *(tùy chọn)*: `"opa"` | `"cedar"` | `"keycloak"`.
 
 ### Response
 
@@ -34,11 +38,11 @@ Tài liệu này mô tả giao diện chuẩn giữa **PEP** (React FE, Moodle `
   "end_to_end_ms": 4.12
 }
 ```
-*(Lưu ý: Khi PEP nội bộ như `enforce_resource_access` từ chối, router nghiệp vụ trả HTTP `403 Forbidden`; còn `POST /api/authorize` trả `200` kèm `"decision": "deny"`, client PEP tự chặn bằng `403`.)*
+*(Lưu ý: `POST /api/authorize` trả HTTP `200` kèm `"decision": "deny"` và `"reason"` chuẩn NFR-04; client PEP như Moodle `auth_k6` phải tự chặn truy cập với HTTP `403`. Các endpoint nghiệp vụ CTĐT như `/api/syllabi/{id}`, `/api/courses/{id}` dùng PEP nội bộ `enforce_resource_access` nên trả trực tiếp HTTP `403 Forbidden` khi `deny`.)*
 
-- **HTTP `401 Unauthorized`**: Thiếu token, token sai định dạng hoặc hết hạn/không hợp lệ.
-- **HTTP `403 Forbidden`**: Không đủ quyền truy cập tài nguyên.
-- **HTTP `503 Service Unavailable`** (Engine lỗi: timeout, mất kết nối, HTTP 5xx, không làm mới được token):
+- **HTTP `400 Bad Request`**: Giá trị `engine` hoặc header `X-Auth-Engine` không hợp lệ.
+- **HTTP `401 Unauthorized`**: Thiếu token, token sai định dạng/chữ ký/issuer hoặc hết hạn.
+- **HTTP `503 Service Unavailable`** (Engine lỗi: timeout, mất kết nối, HTTP `>= 500`, không gọi được `cedar-service`/`opa`/`keycloak`):
 ```json
 {
   "decision": "error",
@@ -48,9 +52,12 @@ Tài liệu này mô tả giao diện chuẩn giữa **PEP** (React FE, Moodle `
   "detail": "ConnectError"
 }
 ```
-Client PEP **bắt buộc fail-closed** (chặn truy cập) khi nhận `403`, `503` hoặc lỗi kết nối.
+Client PEP **bắt buộc fail-closed** (chặn truy cập) khi nhận `"decision": "deny"`, HTTP `401`, `403`, `503` hoặc lỗi kết nối.
 
-## 2. Endpoint tách riêng cho kiểm chứng: `POST /api/compare` (tùy chọn)
+## 2. Cơ chế đối chiếu 3 engine (`FR-06`)
 
-- Dùng để đối chiếu 3 engine (`keycloak`, `opa`, `cedar`) chạy **tuần tự** cho kiểm chứng `FR-06`, **tách khỏi luồng chính** của Moodle/FE.
-- Moodle PEP (`auth_k6`) **không** gọi endpoint này.
+- API **không** mở endpoint `/api/compare`.
+- Để kiểm chứng chéo 3 engine (`opa`, `cedar`, `keycloak`):
+  - Dùng [`runner/run_cases.py`](../runner/run_cases.py) gọi lần lượt `POST /authorize` cho từng engine theo `data/cases.yaml`.
+  - Dùng [`runner/run_e2e.py`](../runner/run_e2e.py) gọi endpoint ứng dụng với header `X-Auth-Engine`.
+  - Hoặc bật biến môi trường `SHADOW_ENGINES` (mặc định rỗng): `DecisionCore` sẽ chạy thêm các engine còn lại ở chế độ `purpose="shadow"` chỉ để ghi `decision_log`, không làm thay đổi quyết định trả về cho client.

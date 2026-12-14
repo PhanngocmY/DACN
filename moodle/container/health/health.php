@@ -6,7 +6,7 @@ if (!$parts || $parts['scheme'] !== 'http' || !empty($parts['path'])) {
     fwrite(STDERR, "Lab requires an HTTP root URL.\n"); exit(1);
 }
 $port = $parts['port'] ?? 80;
-$ch = curl_init($url . '/login/index.php');
+$ch = curl_init($url . '/login/index.php?loginredirect=0');
 curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
     CURLOPT_PROXY => '', CURLOPT_FOLLOWLOCATION => false,
     CURLOPT_CONNECT_TO => [$parts['host'] . ':' . $port . ':127.0.0.1:80']]);
