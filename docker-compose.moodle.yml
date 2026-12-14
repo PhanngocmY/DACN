@@ -1,6 +1,10 @@
 # Override để chạy Moodle (cổng 8082) nối chung mạng với stack DACN.
-# Dùng:
-#   docker compose -f docker-compose.yml -f integrations/academic-zero-trust-authz-platform/infrastructure/moodle/docker-compose.yml -f docker-compose.moodle.yml up -d --build
+# Bước 1: Chạy DACN ở root: docker compose up -d --wait
+# Bước 2: Tạo .env Moodle (1 lần): bash integrations/academic-zero-trust-authz-platform/infrastructure/moodle/manage.sh configure
+# Bước 3: Chạy Moodle:
+#   docker compose --env-file integrations/academic-zero-trust-authz-platform/infrastructure/moodle/.env \
+#     -f integrations/academic-zero-trust-authz-platform/infrastructure/moodle/docker-compose.yml \
+#     -f docker-compose.moodle.yml up -d --build
 services:
   moodle:
     environment:
@@ -19,3 +23,8 @@ services:
       - "127.0.0.1:${MOODLE_PORT:-8082}:8080"
     environment:
       MOODLE_URL: "${MOODLE_URL:-http://localhost:8082}"
+
+networks:
+  default:
+    external: true
+    name: dacn_default
