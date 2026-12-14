@@ -49,7 +49,7 @@ final class course_access {
             require_once($CFG->dirroot . '/auth/k6/lib.php');
             $resource = ['type' => 'course', 'id' => $course->shortname];
             try {
-                $reply = auth_k6_request(getenv('K6_API_URL') . '/v1/authorize/compare',
+                $reply = auth_k6_request(getenv('K6_API_URL') . '/api/authorize',
                     json_encode(compact('action', 'resource'), JSON_THROW_ON_ERROR),
                     ['Content-Type: application/json', 'Authorization: Bearer ' . $session['token']]);
                 $status = self::decision_status($reply, $USER->username, $action, $course->shortname);
@@ -81,23 +81,13 @@ final class course_access {
     }
 
     public static function decision_status(array $reply, string $username, string $action, string $course): int {
-        if (($reply['auth_mode'] ?? '') !== 'bearer_jwt' || ($reply['subject'] ?? '') !== $username ||
-                ($reply['action'] ?? '') !== $action || ($reply['resource']['type'] ?? '') !== 'course' ||
-                ($reply['resource']['id'] ?? '') !== $course || ($reply['consistent'] ?? false) !== true ||
-                !is_array($reply['results'] ?? null) || count($reply['results']) !== 3) {
-            return 503;
+        $decision = $reply['decision'] ?? null;
+        if ($decision === 'allow') {
+            return 200;
         }
-        $allow = $reply['results']['keycloak']['allow'] ?? null;
-        if (!is_bool($allow)) {
-            return 503;
+        if ($decision === 'deny') {
+            return 403;
         }
-        foreach (['keycloak', 'opa', 'cedar'] as $engine) {
-            $result = $reply['results'][$engine] ?? [];
-            if (($result['engine'] ?? '') !== $engine || ($result['status'] ?? '') !== 'ok' ||
-                    ($result['allow'] ?? null) !== $allow || ($result['decision'] ?? '') !== ($allow ? 'allow' : 'deny')) {
-                return 503;
-            }
-        }
-        return $allow ? 200 : 403;
+        return 503;
     }
 }

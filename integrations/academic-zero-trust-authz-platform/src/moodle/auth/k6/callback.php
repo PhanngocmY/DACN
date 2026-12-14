@@ -27,12 +27,10 @@ try {
     });
     $claims = \Firebase\JWT\JWT::decode($tokens['id_token'], \Firebase\JWT\JWK::parseKeySet($jwks));
     $username = $claims->preferred_username ?? '';
-    $subjects = json_decode(file_get_contents('/opt/k6-subjects.json'), true, 8, JSON_THROW_ON_ERROR);
     if (!$username || ($claims->iss ?? '') !== getenv('K6_ISSUER') || ($claims->aud ?? '') !== 'k6-moodle' ||
             ($claims->azp ?? '') !== 'k6-moodle' || ($claims->exp ?? 0) <= time() ||
             !hash_equals($login['nonce'], $claims->nonce ?? '') || ($claims->email_verified ?? false) !== true ||
-            !isset($subjects[$username]) || ($claims->sub ?? '') !== $subjects[$username] ||
-            empty($tokens['access_token']) || empty($tokens['expires_in'])) {
+            empty($claims->sub) || empty($tokens['access_token']) || empty($tokens['expires_in'])) {
         throw new RuntimeException();
     }
     $user = get_complete_user_data('username', $username, $CFG->mnet_localhost_id);
