@@ -86,3 +86,28 @@ docker compose down -v
 * `tests/`: Kiểm thử tự động `test_nfr.py`.
 * `docs/`: Tài liệu thiết kế hợp đồng (`thiet_ke.md`) và ma trận truy vết (`truy_vet.csv`).
 * `evidence/`: Báo cáo kiểm thử, benchmark và nhật ký kiểm toán (`FR-01..FR-08`, `nghiem_thu.md`).
+
+---
+
+## Chạy trên máy cấu hình thấp (2 vCPU, 2.6 GB RAM)
+
+1. **Build `cedar-service` riêng trước** (tránh OOM khi biên dịch Rust `cedar-policy` v4 cùng lúc với các dịch vụ khác):
+   ```bash
+   docker compose stop keycloak fe 2>/dev/null || true
+   docker compose build cedar-service
+   ```
+2. **Khởi động các dịch vụ lõi:**
+   ```bash
+   docker compose up -d --wait postgres keycloak opa cedar-service api
+   ```
+3. **Bật FE khi cần kiểm tra giao diện:**
+   ```bash
+   docker compose up -d fe
+   ```
+
+## Cách đo độ trễ p95 (`FR-08`)
+
+- **Đầu vào:** Lấy từ `cases.yaml` (15 ca chuẩn), lặp lại để đạt đủ **`N = 1000` mẫu đo** sau **`100` lần warm-up**.
+- **Điều kiện đo:** Tắt Moodle và FE (`docker compose stop fe`) để tránh tranh chấp CPU/RAM trên VM yếu.
+- **Lọc dữ liệu:** Loại bỏ các mẫu lỗi (`err_503` / `decision == "error"`) và mẫu `0 ms` bất thường trước khi tính p50/p95/p99.
+- **Báo cáo:** Ghi rõ cấu hình máy (CPU, RAM, OS, phiên bản Docker) vào báo cáo kết quả.
