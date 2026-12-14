@@ -98,10 +98,12 @@ services:
       CEDAR_POLICIES_PATH: "/app/policies/cedar/policies.cedar"
       CEDAR_URL: "${CEDAR_URL:-http://cedar-service:8182}"
       CEDAR_BACKEND: "${CEDAR_BACKEND:-http}"
+      AUDIT_JSONL_PATH: "${AUDIT_JSONL_PATH:-/app/logs/audit.jsonl}"
     volumes:
       - ./data:/app/data:ro
       - ./policies:/app/policies:ro
       - ./evidence:/app/evidence
+      - ./logs:/app/logs
       - ./scripts:/app/scripts:ro
       - ./tests:/app/tests:ro
     ports:

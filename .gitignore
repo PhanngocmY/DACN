@@ -223,7 +223,6 @@ __marimo__/
 logs/
 *.jsonl
 !evidence/FR-07/*.jsonl
-!evidence/audit.jsonl
 evidence/**/raw/
 
 # secrets and machine-specific config

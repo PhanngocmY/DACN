@@ -11,7 +11,7 @@ logger = logging.getLogger("api.audit")
 
 class AuditLogger:
     def __init__(self, log_path: Optional[str] = None):
-        self.log_path = log_path or os.getenv("AUDIT_JSONL_PATH", "/app/evidence/audit.jsonl")
+        self.log_path = log_path or os.getenv("AUDIT_JSONL_PATH", "/app/logs/audit.jsonl")
         os.makedirs(os.path.dirname(self.log_path), exist_ok=True)
 
     def log(

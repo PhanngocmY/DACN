@@ -78,14 +78,17 @@ docker compose down -v
 ## 4. Cấu Trúc Thư Mục
 * `fe/`: Giao diện React + Vite (OIDC Code + PKCE với `keycloak-js`, xem/sửa Đề cương & Môn học, Kiểm thử PEP, Nhật ký `IF-05`, Hiệu năng P95, Quản trị ghi danh lab).
 * `api/`: FastAPI Backend (`auth.py`, `pep.py`, `decision_core.py`, `facts.py`, `reason_helper.py`, `audit.py`, `db.py`, các `routers/` và 3 engine adapters).
-* `db/`: Lược đồ PostgreSQL 9 bảng (`schema.sql`) và dữ liệu seed idempotent (`seed.sql`).
-* `policies/`: Chính sách OPA hướng A (`opa/policy.rego`), Cedar (`cedar/policies.cedar`), Keycloak realm (`keycloak/realm-k6-lab.json`).
-* `data/`: Dữ liệu nguồn tham chiếu (`data.json`) và tập ca duy nhất (`cases.yaml`); `cedar_entities.json` chỉ là tệp tham khảo (khi chạy thật Cedar sinh entities động từ DB).
-* `scripts/`: `sync_keycloak.py` đồng bộ DB sang Keycloak Admin API.
+* `cedar-service/`: Microservice Rust/Axum chạy `cedar-policy` v4 (`IF-04`, cổng `8182`) nhận `entities` động từ API.
+* `moodle/`: Stack Moodle LMS (`8082`, qua `docker-compose.yml` + `docker-compose.dacn.yml`), plugin `auth_k6/` (OIDC + PEP `course_access`), `manage.sh` và `tests/test_lab.py`.
+* `db/`: Lược đồ PostgreSQL 9 bảng (`schema.sql`), migration (`migrations/`) và dữ liệu seed idempotent (`seed.sql`).
+* `policies/`: Chính sách OPA hướng A (`opa/policy.rego`), Cedar (`cedar/policies.cedar`, `cedar/schema.cedarschema`), Keycloak realm (`keycloak/realm-k6-lab.json`).
+* `data/`: Dữ liệu nguồn tham chiếu (`data.json`), tập ca duy nhất (`cases.yaml`) và `cedar_entities.json` (tham khảo).
+* `scripts/`: `sync_keycloak.py` đồng bộ DB sang Keycloak Admin API và `moodle.sh` điều khiển stack Moodle tích hợp.
 * `runner/`: `run_cases.py`, `run_e2e.py`, `benchmark.py`.
-* `tests/`: Kiểm thử tự động `test_nfr.py`.
-* `docs/`: Tài liệu thiết kế hợp đồng (`thiet_ke.md`) và ma trận truy vết (`truy_vet.csv`).
-* `evidence/`: Báo cáo kiểm thử, benchmark và nhật ký kiểm toán (`FR-01..FR-08`, `nghiem_thu.md`).
+* `tests/`: Kiểm thử tự động (`test_nfr.py`, `test_api_and_runner.py`).
+* `docs/`: Tài liệu kiến trúc (`HIEU_DU_AN.md`), thiết kế hợp đồng (`thiet_ke.md`, `HOP_DONG_AUTHORIZE.md`) và ma trận truy vết (`truy_vet.csv`).
+* `logs/`: Nhật ký JSONL runtime (`audit.jsonl`, không commit vào git).
+* `evidence/`: Báo cáo kiểm thử, benchmark và bằng chứng nghiệm thu (`FR-01..FR-08`, `nghiem_thu.md`).
 
 ---
 
@@ -111,3 +114,4 @@ docker compose down -v
 - **Điều kiện đo:** Tắt Moodle và FE (`docker compose stop fe`) để tránh tranh chấp CPU/RAM trên VM yếu.
 - **Lọc dữ liệu:** Loại bỏ các mẫu lỗi (`err_503` / `decision == "error"`) và mẫu `0 ms` bất thường trước khi tính p50/p95/p99.
 - **Báo cáo:** Ghi rõ cấu hình máy (CPU, RAM, OS, phiên bản Docker) vào báo cáo kết quả.
+- **Giới hạn payload `cedar-service`:** `cedar-service/src/main.rs` đặt `DefaultBodyLimit::max(16 * 1024)` (16 KB) cho `/v1/authorize`; đủ cho dữ liệu lab hiện tại, nhưng cần nâng giới hạn này nếu seed hàng trăm sinh viên trong một khóa học.
